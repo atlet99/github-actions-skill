@@ -1,0 +1,11 @@
+{
+  "name": "github-actions-skill",
+  "version": "1.1.4",
+  "description": "Agent skill for writing, reviewing, securing and updating GitHub Actions workflows and custom actions.",
+  "private": true,
+  "license": "MIT",
+  "repository": "github:atlet99/github-actions-skill",
+  "type": "module",
+  "exports": "./opencode.js",
+  "files": ["opencode.js", "skills"]
+}

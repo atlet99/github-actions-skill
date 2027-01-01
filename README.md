@@ -41,7 +41,7 @@ claude plugin install github-actions-skill@github-actions-skill
 </details>
 
 <details>
-<summary><b>Cursor, OpenCode, Antigravity, Cline, Amp</b></summary>
+<summary><b>Cursor, Antigravity, Cline, Amp</b></summary>
 
 Run this in your project. It needs [GitHub CLI](https://cli.github.com) and installs into `.agents/skills/`, which these agents share:
 
@@ -64,13 +64,44 @@ gh skill install atlet99/github-actions-skill github-actions --agent universal -
 </details>
 
 <details>
+<summary><b>OpenCode</b></summary>
+
+OpenCode 2 installs the skill as a plugin and keeps it on the latest release:
+
+```bash
+opencode plugin add 'github:atlet99/github-actions-skill#semver:*'
+```
+
+Update now instead of waiting for the daily check:
+
+```bash
+opencode plugin update 'github:atlet99/github-actions-skill#semver:*'
+```
+
+Switch to a specific version:
+
+```bash
+opencode plugin remove 'github:atlet99/github-actions-skill#semver:*'
+opencode plugin add 'github:atlet99/github-actions-skill#v1.1.4'
+```
+
+OpenCode 1 has no such command. Use [GitHub CLI](https://cli.github.com) in your project:
+
+```bash
+gh skill install atlet99/github-actions-skill github-actions --agent opencode
+```
+
+</details>
+
+<details>
 <summary><b>Codex</b></summary>
 
 ```bash
 codex plugin marketplace add atlet99/github-actions-skill
+codex plugin add github-actions-skill@github-actions-skill
 ```
 
-Then open the plugin list in the app and install **GitHub Actions Skill**.
+In the app, you can install **GitHub Actions Skill** from the plugin list instead of the second command.
 
 Update:
 
@@ -78,11 +109,12 @@ Update:
 codex plugin marketplace upgrade github-actions-skill
 ```
 
-Switch to a specific version, then install the plugin again in the app:
+Switch to a specific version:
 
 ```bash
 codex plugin marketplace remove github-actions-skill
 codex plugin marketplace add atlet99/github-actions-skill --ref v1.1.4
+codex plugin add github-actions-skill@github-actions-skill
 ```
 
 </details>
@@ -143,6 +175,27 @@ gemini extensions install https://github.com/atlet99/github-actions-skill --ref 
 </details>
 
 <details>
+<summary><b>Pi</b></summary>
+
+```bash
+pi install git:github.com/atlet99/github-actions-skill
+```
+
+Update:
+
+```bash
+pi update git:github.com/atlet99/github-actions-skill
+```
+
+Switch to a specific version:
+
+```bash
+pi install git:github.com/atlet99/github-actions-skill@v1.1.4
+```
+
+</details>
+
+<details>
 <summary><b>Kiro, Roo Code and other agents</b></summary>
 
 These commands need [GitHub CLI](https://cli.github.com).
@@ -159,7 +212,7 @@ Roo Code:
 gh skill install atlet99/github-actions-skill github-actions --agent roo
 ```
 
-For any other agent, take its name from `gh skill install --help`. Add `--scope user` to install for all your projects.
+For any other agent, such as Grok, Devin, Goose or Qwen Code, take its name from `gh skill install --help`. Add `--scope user` to install for all your projects.
 
 </details>
 
@@ -211,7 +264,7 @@ The scripts need `git`, `python3`, `bash` and access to `github.com` and `api.gi
 
 ## About versions
 
-- You get the latest [release](https://github.com/atlet99/github-actions-skill/releases), not the `main` branch. What changed is in the [changelog](CHANGELOG.md).
+- You get the latest [release](https://github.com/atlet99/github-actions-skill/releases), not the `main` branch. The exception is Pi, which follows `main` unless you add a tag. What changed is in the [changelog](CHANGELOG.md).
 - To roll back, replace `v1.1.4` in the command for your agent with any released tag.
 - A marketplace added at a tag always installs that version. To return to the latest one, remove the marketplace and repeat the install commands.
 - `marketplace remove` also deletes the installed plugin. If the marketplace was not added before, ignore its error.

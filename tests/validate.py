@@ -9,7 +9,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = ROOT / "skills/github-actions"
-MANIFESTS = (".claude-plugin/plugin.json", "plugin.json", "gemini-extension.json")
+MANIFESTS = (".claude-plugin/plugin.json", "plugin.json", "gemini-extension.json", "package.json")
 MARKETPLACES = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
 
 

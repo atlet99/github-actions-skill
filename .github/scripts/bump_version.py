@@ -1,4 +1,4 @@
-"""Write the next version everywhere if the skill changed since the last release.
+"""Write the next version everywhere if the skill or its OpenCode plugin changed since the last release.
 
 Prints the version to release, or nothing. Used by release.yml.
 """
@@ -10,12 +10,14 @@ import sys
 from pathlib import Path
 
 SKILL = "skills/github-actions"
+RELEASED = (SKILL, "opencode.js", "package.json")  # the same paths as in release.yml
 # Either `version: "X.Y.Z"` or the tag vX.Y.Z
 VERSION_FILES = (
     f"{SKILL}/SKILL.md",
     ".claude-plugin/plugin.json",
     "plugin.json",
     "gemini-extension.json",
+    "package.json",
 )
 TAG_FILES = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", "README.md")
 
@@ -47,7 +49,7 @@ def bump(root):
     current = manifest["version"]
     if not git(root, "tag", "--list", f"v{current}").strip():
         return current  # raised by hand (a major version), or retrying a failed release
-    subjects = git(root, "log", "--format=%s", f"v{current}..HEAD", "--", SKILL).splitlines()
+    subjects = git(root, "log", "--format=%s", f"v{current}..HEAD", "--", *RELEASED).splitlines()
     if not subjects:
         return ""
     new = next_version(current, subjects)
