@@ -19,7 +19,12 @@ VERSION_FILES = (
     "gemini-extension.json",
     "package.json",
 )
-TAG_FILES = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json", "README.md")
+TAG_FILES = (
+    ".claude-plugin/marketplace.json",
+    ".agents/plugins/marketplace.json",
+    "README.md",
+    "docs/install.md",
+)
 
 
 def git(root, *args):

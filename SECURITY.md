@@ -42,7 +42,7 @@ These checks catch mistakes and obvious attacks. They do not replace a human rev
 ## Installing safely
 
 - Read `SKILL.md`, `references/` and `scripts/` before installing.
-- Pin to a [version](README.md#about-versions) you have reviewed, and review the diff before updating.
+- Pin to a [version](docs/install.md#about-versions) you have reviewed, and review the diff before updating.
 - Verify the release. GitHub signs each immutable release, and the release workflow signs the package with a short-lived Sigstore certificate issued to that workflow. This proves where the files came from, not that they are safe.
 
 ## Guidance followed
