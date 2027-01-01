@@ -30,10 +30,12 @@ Never commit to `main` directly. Every change goes through a branch and a pull r
 
 1. `git switch main && git pull --ff-only`
 2. `git switch -c <type>/<short-name>`, for example `feature/agent-marketplaces` or `fix/tag-lookup`. One topic per branch.
-3. Make the change, run the checks above, and commit only the files it needs.
-4. `git push -u origin HEAD`, then `gh pr create`. Title: commit format. Body: a few bullets on what changed and why, plus anything not verified. No diff retelling, no filler.
+3. Make the change, run the checks above, and commit only the files it needs. Every commit must be signed.
+4. Check the signatures: `git log --format='%G? %h %s' origin/main..HEAD` must show `G` on every line. Then `git push -u origin HEAD` and `gh pr create`. Title: commit format. Body: a few bullets on what changed and why, plus anything not verified. No diff retelling, no filler.
 5. Wait for CI and fix failures in the same branch. The user merges, by squash: the title becomes the commit and the changelog entry.
 6. After the merge, return to step 1 and delete the local branch.
+
+Never commit, push or open a pull request without signatures, and never use `--no-gpg-sign` or `commit.gpgsign=false` here. If signing fails, stop and tell the user.
 
 The only direct commit to `main` is the version and changelog from the release workflow.
 
