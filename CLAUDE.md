@@ -51,7 +51,7 @@ The only direct commit to `main` is the version and changelog from the release w
 
 - `name`, `version` and `description` must match in all three plugin manifests, and `metadata.version` in `SKILL.md` must equal that version. So must `ref` in both `marketplace.json` files and every tag in `README.md`.
 - Merging a change under `skills/github-actions/` publishes an immutable, signed release through `release.yml`; it cannot be undone or reissued. The workflow picks the version from the commit types (`FEATURE` and `ADD`: minor, otherwise patch) and writes it everywhere with `.github/scripts/bump_version.py`. Never raise the version in a pull request, except for a major one. Do not create tags by hand.
-- `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. Do not edit it; a new commit type needs a group in `cliff.toml`.
+- `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. `.github/scripts/add_contributors.py` adds the people to thank, without the owner, bots and AI assistants. Do not edit it; a new commit type needs a group in `cliff.toml`.
 - A release needs at least two assets: Gemini CLI treats a single one as an extension archive and fails to install.
 - Skill text is in English.
 - `CONTRIBUTING.md` explains checks, sources and releases to people: keep it in step with this file. After changing the skill `description`, test it with `tests/trigger_queries.json`.
@@ -68,7 +68,7 @@ The only direct commit to `main` is the version and changelog from the release w
 
 ## Commit messages
 
-One line only, with no body, footer or trailers: `[TYPE] - description;`
+One line only, with no body, footer or trailers: `[TYPE] - description;`. The only exception is `Co-authored-by` for another person: release notes credit contributors by it, so keep it when squashing.
 
 - English, imperative mood, at most 130 characters including the final `;`. Exactly one space on each side of the hyphen, nothing after the semicolon.
 - Name the real change (feature, module, behavior), not a list of files or a generic word like "changes". Join at most two closely related themes with "and".

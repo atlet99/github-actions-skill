@@ -62,18 +62,26 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Check the new version and generate changelog
+      - name: Check the new version
         if: ${{ steps.plan.outputs.needed == 'true' }}
-        env:
-          TAG: ${{ steps.plan.outputs.tag }}
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt
           .venv/bin/python tests/security_check.py
           .venv/bin/python tests/validate.py
+
+      - name: Generate changelog and release notes
+        if: ${{ steps.plan.outputs.needed == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }} # look up the authors of commits
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
           mkdir -p release/assets
-          .venv/bin/git-cliff --tag "$TAG" --output CHANGELOG.md
-          .venv/bin/git-cliff --tag "$TAG" --unreleased --strip header | sed '/^## \[/d' > release/notes.md
+          context="$RUNNER_TEMP/context.json"
+          .venv/bin/git-cliff --offline --tag "$TAG" --context | python3 .github/scripts/add_contributors.py > "$context"
+          .venv/bin/git-cliff --offline --from-context "$context" --output CHANGELOG.md
+          jq '.[:1]' "$context" > "$RUNNER_TEMP/latest.json" # the newest release comes first
+          .venv/bin/git-cliff --offline --from-context "$RUNNER_TEMP/latest.json" --strip header | sed '/^## \[/d' > release/notes.md
           grep -qF "/releases/tag/$TAG)" CHANGELOG.md
           grep -q '^- ' release/notes.md
 

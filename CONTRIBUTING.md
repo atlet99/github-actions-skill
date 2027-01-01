@@ -41,6 +41,8 @@ python3 -m venv .venv
 
 Labels and the assignee are set automatically. The maintainer merges by squash.
 
+The release notes thank everyone whose commits are in the release, co-authors included. To credit someone you worked with, add a [`Co-authored-by`](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors) line to the commit.
+
 > [!NOTE]
 > Merging a change to `skills/github-actions/` publishes a release that cannot be undone. Do not raise the version, create tags or edit `CHANGELOG.md` by hand.
 
