@@ -52,7 +52,7 @@ jobs:
     needs: build
     runs-on: ubuntu-26.04
     permissions:
-      contents: read
+      attestations: read
       id-token: write # exchange for short-lived AWS credentials
     environment: production
     timeout-minutes: 15
@@ -62,6 +62,11 @@ jobs:
         with:
           name: app
           path: dist
+
+      - name: Verify build provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify dist/app.tar.gz --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA"
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
