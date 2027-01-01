@@ -1,4 +1,6 @@
 # Groups commits by the [TYPE] prefix described in CLAUDE.md.
+# `extra` comes from .github/scripts/add_contributors.py and is empty without it. In release
+# notes GitHub turns every @mention into an avatar in its own Contributors section.
 
 [changelog]
 header = """
@@ -18,9 +20,18 @@ body = """
 ### {{ group | striptags | trim }}
 
 {% for commit in commits -%}
-- {{ commit.message | split(pat="\n") | first | split(pat="] - ") | last | trim_end_matches(pat=";") | upper_first }} ([{{ commit.id | truncate(length=7, end="") }}]({{ repo }}/commit/{{ commit.id }}))
+- {{ commit.message | split(pat="\n") | first | split(pat="] - ") | last | trim_end_matches(pat=";") | upper_first }}{% if commit.extra.people %} by {{ commit.extra.people | join(sep=", ") }}{% endif %} ([{{ commit.id | truncate(length=7, end="") }}]({{ repo }}/commit/{{ commit.id }}))
 {% endfor -%}
 {% endfor %}
+{% if extra.contributors -%}
+### Thank you
+
+This release was made better by:
+
+{% for person in extra.contributors -%}
+- {{ person.name }}{% if person.is_new %}, welcome and thanks for the first contribution! 🎉{% endif %}
+{% endfor %}
+{% endif -%}
 {% if version and previous.version -%}
 [All changes since {{ previous.version }}]({{ repo }}/compare/{{ previous.version }}...{{ version }})
 
