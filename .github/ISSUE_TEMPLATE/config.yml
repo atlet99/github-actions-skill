@@ -1,0 +1,8 @@
+blank_issues_enabled: true # questions and anything the forms do not cover
+contact_links:
+  - name: Report a vulnerability
+    url: https://github.com/atlet99/github-actions-skill/security/advisories/new
+    about: Report security problems privately, not in a public issue.
+  - name: Install, update or roll back
+    url: https://github.com/atlet99/github-actions-skill#install
+    about: Commands for every supported agent.

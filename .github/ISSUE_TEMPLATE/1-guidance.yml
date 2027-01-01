@@ -1,0 +1,31 @@
+name: Wrong or outdated guidance
+description: The skill states something incorrect, or GitHub Actions has changed
+labels: [bug, 'area: guidance', needs triage]
+body:
+  - type: textarea
+    id: statement
+    attributes:
+      label: What does the skill say?
+      description: Quote the text or the workflow your agent produced, and name the file if you know it.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What is correct?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to GitHub documentation, the changelog or a workflow run that shows it.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`.
+    validations:
+      required: true

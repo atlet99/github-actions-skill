@@ -60,6 +60,7 @@ The only direct commit to `main` is the version and changelog from the release w
 - Every template must be mentioned in `SKILL.md`, and external actions must be pinned as `@<40-character SHA> # vX.Y.Z`. Get the value from `python3 skills/github-actions/scripts/resolve_action.py owner/repo`, never from memory.
 - Action versions also appear in `references/platform-2026.md` (a dated snapshot), `references/updating.md` and the templates. Dependabot covers only `.github/` and `requirements.txt`, so update these by hand. Tool versions in the install hints of `check.sh` too.
 - `SECURITY.md` describes what the scripts run, which hosts they contact and what CI checks. Update it when any of that changes.
+- Issue forms in `.github/ISSUE_TEMPLATE/` use labels that must exist in the repository: GitHub silently drops unknown ones. Create or rename a label with `gh label` before changing a form.
 - `*.skill` is a packed archive, ignored by git and not the source.
 
 ## Commit messages
