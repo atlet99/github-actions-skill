@@ -59,7 +59,8 @@ Pushing and moving tags, force-pushing, creating releases, publishing packages, 
 
 | Task | File |
 |---|---|
-| Formatting, naming, structure, new syntax (`$/`, `parallel`, `queue`, `timezone`) | `references/style.md` |
+| Formatting, naming, structure, readable logs, new syntax (`parallel`, `queue`, `timezone`) | `references/style.md` |
+| Composite and nested actions, reusable workflows, which form of `uses` to write (`$/`, `./`, `owner/repo/path`) | `references/reuse.md` |
 | Security, `pull_request_target`, OIDC, cache, attestations, self-hosted runners | `references/security.md` |
 | Updating actions: lockfile, SHA, Dependabot, migrations | `references/updating.md` |
 | SemVer, tags, releases of your own actions and reusable workflows | `references/versioning.md` |

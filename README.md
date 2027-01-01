@@ -200,7 +200,8 @@ The agent edits the files, runs the available checks and reports what it could n
 | :--- | :--- |
 | [Security](skills/github-actions/references/security.md) | Least-privilege `permissions`, script injection, `pull_request_target`, OIDC, cache poisoning |
 | [Dependencies](skills/github-actions/references/updating.md) | SHA pinning, `actions.lock`, Dependabot, major upgrades |
-| [Style](skills/github-actions/references/style.md) | Naming, structure, reuse and the new 2026 syntax |
+| [Style](skills/github-actions/references/style.md) | Naming, structure, readable logs and the new 2026 syntax |
+| [Reuse](skills/github-actions/references/reuse.md) | Composite and nested actions, reusable workflows, how to reference them |
 | [Releases](skills/github-actions/references/versioning.md) | SemVer, tags and releases of your own actions |
 | [Platform changes](skills/github-actions/references/platform-2026.md) | What changed in 2026, runner labels, removed features |
 | [Templates](skills/github-actions/assets/templates) | CI, OIDC deploy, reusable workflow, composite action, action release, Dependabot |
