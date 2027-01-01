@@ -98,6 +98,21 @@ Fix the description in general terms. Do not copy words from a failed request in
 
 Give an agent a real task that your change affects, once with the old text and once with the new one. Read what it did, not only the result: skipped or misread steps show which sentence to fix.
 
+## Issues
+
+Every issue starts from a form. Then [`issues.yml`](.github/workflows/issues.yml) adds labels from the answers, fills in the latest release if the version is empty, and points to similar issues. It never closes anything: a maintainer decides.
+
+| Label | Meaning | Expires |
+| :--- | :--- | :--- |
+| `needs triage` | Not reviewed yet. A maintainer removes it, or it goes away with any label below | Never |
+| `needs info` | Waiting for the author. Removed when the author comments | Stale after 14 days, closed 14 days later |
+| `confirmed`, `help wanted`, `good first issue`, `keep open`, or any assignee | Accepted | Never |
+| None of these | Reviewed, but not confirmed | Stale after 60 days, closed 14 days later |
+
+The comment on a `stale` issue gives the closing date. Any comment cancels it, and a comment by the author reopens an expired issue.
+
+To close a duplicate, choose **Close as duplicate**: the `duplicate` label is added by itself. Labels are listed in [`labels.json`](.github/labels.json); edit that file, not the repository settings.
+
 ## Releases
 
 The [release workflow](.github/workflows/release.yml) runs after a merge that changed `skills/github-actions/`, `opencode.js` or `package.json`:
