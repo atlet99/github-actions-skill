@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A public Agent Skill about GitHub Actions, packaged as a plugin for several coding agents. The product is Markdown instructions in `skills/github-actions/`; the Python in `tests/` only checks it. The repository is both the plugin and its own marketplace (`"source": "./"`), so everything in it is delivered to users.
+A public Agent Skill about GitHub Actions, packaged as a plugin for several coding agents. The product is Markdown instructions in `skills/github-actions/`; the Python in `tests/` only checks it. The repository is both the plugin and its own marketplace: the catalog is read from `main`, but its `source` points at the released tag, so users get everything in the repository as of that tag.
 
 ## Commands
 
@@ -33,7 +33,10 @@ claude plugin validate . --strict                       # before a release; not 
 
 ## Rules that are easy to break
 
-- `name`, `version` and `description` must match in all three plugin manifests, and `metadata.version` in `SKILL.md` must equal that version. Claude Code users get an update only when the version changes.
+- `name`, `version` and `description` must match in all three plugin manifests, and `metadata.version` in `SKILL.md` must equal that version. So must `ref` in `marketplace.json` and every tag in `README.md`.
+- Raising the version on `main` publishes an immutable, signed release through `release.yml`; it cannot be undone or reissued. Do not create tags by hand: an existing tag makes the workflow skip the release.
+- `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. Do not edit it; a new commit type needs a group in `cliff.toml`.
+- A release needs at least two assets: Gemini CLI treats a single one as an extension archive and fails to install.
 - Skill text is in English.
 - A line that warns against something dangerous (such as `curl | bash`) trips the scanner. Its exact text is listed in `REVIEWED`, so editing that line means updating the entry too.
 - Every new entry in `PATTERNS` needs a case in `ScanText.test_bad_lines`; the test fails otherwise.
