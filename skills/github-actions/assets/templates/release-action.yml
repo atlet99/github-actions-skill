@@ -1,0 +1,59 @@
+name: Release action
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions: {}
+
+cache-mode: none
+
+concurrency:
+  group: release-action
+  queue: max
+
+jobs:
+  release:
+    name: Publish release and move tags
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write # create the release and move tags
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Create GitHub release
+        shell: bash
+        run: |
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$REPO" > /dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$REPO" --verify-tag --generate-notes
+          fi
+
+      - name: Move major and minor tags
+        shell: bash
+        run: |
+          major="${GITHUB_REF_NAME%%.*}"
+          minor="${GITHUB_REF_NAME%.*}"
+
+          # Move a floating tag only if this release is the newest one in its line.
+          move_tag() {
+            local tag="$1" newest
+            newest="$(gh api --paginate "repos/$REPO/git/matching-refs/tags/$tag." --jq '.[].ref' |
+              sed 's#^refs/tags/##' |
+              grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' |
+              sort -V | tail -n 1)"
+            if [ "$newest" != "$GITHUB_REF_NAME" ]; then
+              echo "Skip $tag: newest is $newest"
+              return 0
+            fi
+            if gh api "repos/$REPO/git/ref/tags/$tag" > /dev/null 2>&1; then
+              gh api -X PATCH "repos/$REPO/git/refs/tags/$tag" -f sha="$GITHUB_SHA" -F force=true > /dev/null
+            else
+              gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" > /dev/null
+            fi
+            echo "Moved $tag to $GITHUB_SHA"
+          }
+
+          move_tag "$major"
+          move_tag "$minor"

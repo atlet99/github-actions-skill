@@ -1,0 +1,5 @@
+{
+  "name": "github-actions-skill",
+  "version": "1.0.0",
+  "description": "Agent skill for writing, reviewing, securing and updating GitHub Actions workflows and custom actions."
+}

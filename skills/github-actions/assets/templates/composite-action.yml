@@ -1,0 +1,23 @@
+# .github/actions/setup-project/action.yml
+name: Set up project
+description: Install Node.js and project dependencies. Check out the repository first.
+
+inputs:
+  working-directory:
+    description: Directory that contains package.json
+    required: false
+    default: '.'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: ${{ inputs.working-directory }}/.nvmrc
+        package-manager-cache: false
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npm ci

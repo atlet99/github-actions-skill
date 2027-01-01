@@ -1,0 +1,50 @@
+name: Reusable build
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Directory that contains the project
+        type: string
+        required: false
+        default: '.'
+    outputs:
+      artifact-name:
+        description: Name of the uploaded build artifact
+        value: ${{ jobs.build.outputs.artifact-name }}
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    timeout-minutes: 15
+    outputs:
+      artifact-name: ${{ steps.meta.outputs.artifact-name }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        working-directory: ${{ inputs.working-directory }}
+        run: make build
+
+      - name: Set artifact name
+        id: meta
+        run: echo "artifact-name=build-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.meta.outputs.artifact-name }}
+          path: ${{ inputs.working-directory }}/dist
+          if-no-files-found: error

@@ -1,0 +1,17 @@
+{
+  "name": "atlet99",
+  "description": "Agent skills by Abdurakhman Rakhmankulov (atlet99)",
+  "owner": {
+    "name": "Abdurakhman Rakhmankulov",
+    "url": "https://github.com/atlet99"
+  },
+  "plugins": [
+    {
+      "name": "github-actions-skill",
+      "source": "./",
+      "description": "Agent skill for writing, reviewing, securing and updating GitHub Actions workflows and custom actions.",
+      "category": "development",
+      "tags": ["github-actions", "ci-cd", "devops", "security"]
+    }
+  ]
+}
