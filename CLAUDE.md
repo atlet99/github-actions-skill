@@ -63,7 +63,8 @@ The only direct commit to `main` is the version and changelog from the release w
 - Action versions also appear in `references/platform-2026.md` (a dated snapshot), `references/updating.md` and the templates. Dependabot covers only `.github/` and `requirements.txt`, so update these by hand. Tool versions in the install hints of `check.sh` too.
 - `SECURITY.md` describes what the scripts run, which hosts they contact and what CI checks. Update it when any of that changes.
 - `triage.yml` labels pull requests by title type and changed paths: update its patterns when files move. It runs with a write token, so it must never use code from a pull request.
-- `triage.yml` and the issue forms in `.github/ISSUE_TEMPLATE/` use labels that must exist in the repository: GitHub silently drops unknown ones. Create or rename a label with `gh label` first.
+- Labels live in `.github/labels.json`; `labels.yml` creates them after a merge. GitHub silently drops unknown labels in issue forms, so add new ones to that file (a test checks this). `version: X.Y.Z` labels are created by `triage_issue.py`.
+- `issues.yml` runs `.github/scripts/triage_issue.py` on untrusted text with a write token: take labels only from its tables, never repeat issue text in comments. Its `ANSWER_LABELS` must match the fields and options of the issue forms. `stale.yml` sets the expiry periods; `CONTRIBUTING.md` and `labels.json` repeat them.
 - `*.skill` is a packed archive, ignored by git and not the source.
 
 ## Commit messages

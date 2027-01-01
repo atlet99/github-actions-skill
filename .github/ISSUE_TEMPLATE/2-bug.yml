@@ -37,14 +37,30 @@ body:
     validations:
       required: true
   - type: input
-    id: version
-    attributes:
-      label: Skill version
-      description: The `version` field in `SKILL.md`.
-    validations:
-      required: true
-  - type: input
     id: environment
     attributes:
       label: Environment
       description: Operating system and Python version. Mention GitHub Enterprise Server if you use it.
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options:
+        - Blocks my work or creates a security risk
+        - Wrong result, but there is a workaround
+        - Minor or cosmetic
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`. Leave empty if you use the latest release; it will be filled in.
+      placeholder: 1.2.3
+  - type: checkboxes
+    id: search
+    attributes:
+      label: Before you submit
+      options:
+        - label: I searched [existing issues](https://github.com/atlet99/github-actions-skill/issues?q=is%3Aissue) and found no duplicate.
+          required: true
