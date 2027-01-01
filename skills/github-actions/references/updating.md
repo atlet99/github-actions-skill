@@ -47,8 +47,51 @@ A lockfile protects against substitution but does not prove that the code itself
 
 - Use the full SHA (40 characters) from the action's own repository, not a fork.
 - Keep the comment on the same line: Dependabot uses it to update the version.
-- To get it: `python3 scripts/resolve_action.py actions/checkout`. An annotated tag needs the commit SHA (`^{}`); the script handles this.
+- To get it, follow "Resolving a tag to a SHA" below.
 - **Important:** Dependabot vulnerability alerts are not created for actions pinned by SHA. Version updates keep working, so do not turn them off, and watch the advisories (ecosystem `actions`).
+
+## Resolving a tag to a SHA
+
+Use the first method that is available. All of them go from the tag to the commit in the action's own repository.
+
+**1. Bundled script** (needs `python3` and `git`, no token). Finds the newest stable version and prints a ready `uses:` value:
+
+```bash
+python3 scripts/resolve_action.py actions/checkout            # newest version
+python3 scripts/resolve_action.py actions/checkout@v7         # newest within v7
+python3 scripts/resolve_action.py actions/checkout@v7.0.1     # this exact version
+```
+
+**2. `gh`** (needs authentication, works for private repositories):
+
+```bash
+repo=github/codeql-action tag=v4.39.7
+sha="$(gh api "repos/$repo/commits/refs/tags/$tag" --jq .sha)" &&
+  [[ "$sha" =~ ^[0-9a-f]{40}$ ]] && echo "uses: $repo@$sha # $tag"
+```
+
+**3. `git` only:**
+
+```bash
+repo=github/codeql-action tag=v4.39.7
+git ls-remote --exit-code "https://github.com/$repo.git" "refs/tags/$tag" "refs/tags/$tag^{}"
+```
+
+Two lines mean an annotated tag: take the SHA from the `^{}` line. One line means a lightweight tag: take that SHA.
+
+For an action in a subdirectory (`github/codeql-action/init`), query the repository (`github/codeql-action`) and keep the path in `uses:`.
+
+What goes wrong:
+
+- **SHA of the tag object.** For an annotated tag, `gh api repos/OWNER/REPO/git/ref/tags/TAG` returns the tag object, not the commit. Check `.object.type`, or use the command above.
+- **`commits/tags/TAG` without `refs/`** fails with HTTP 422 on annotated tags.
+- **The "Latest" release** is not always the action: `github/codeql-action` also publishes `codeql-bundle-*` releases. Choose the highest stable `vX.Y.Z` tag, as the script does.
+- **Error output taken for a SHA.** On an HTTP error `gh api --jq` prints the JSON error to stdout. Check the exit code and that the value is 40 hexadecimal characters.
+- **Checking only that a SHA exists.** GitHub also serves commits from forks through the parent repository, so `commits/SHA` succeeding proves nothing. Always resolve the tag and compare.
+
+To verify an existing pin, resolve the exact version from its comment and compare the SHAs. If they differ, the comment is wrong or the tag was moved: do not replace the SHA silently, tell the user.
+
+If no method works (no network, private repository), do not invent a SHA: leave the line unchanged and say so.
 
 ## Dependabot
 
