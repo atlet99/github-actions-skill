@@ -14,7 +14,7 @@ python3 -m venv .venv
 
 .venv/bin/python tests/security_check.py                # skill security
 .venv/bin/python tests/validate.py                      # specification and manifests
-.venv/bin/python -m unittest discover -s tests          # tests of the security check
+.venv/bin/python -m unittest discover -s tests          # unit tests
 .venv/bin/python tests/test_security_check.py ScanText.test_bad_lines   # a single test
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/shellcheck skills/github-actions/scripts/*.sh
@@ -54,6 +54,7 @@ The only direct commit to `main` is the version and changelog from the release w
 - `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. Do not edit it; a new commit type needs a group in `cliff.toml`.
 - A release needs at least two assets: Gemini CLI treats a single one as an extension archive and fails to install.
 - Skill text is in English.
+- Command blocks in `README.md` are for pasting: one task per block, no `#` comments (zsh runs them as commands) and no placeholders. The release workflow updates the tags in them.
 - A line that warns against something dangerous (such as `curl | bash`) trips the scanner. Its exact text is listed in `REVIEWED`, so editing that line means updating the entry too.
 - Every new entry in `PATTERNS` needs a case in `ScanText.test_bad_lines`; the test fails otherwise.
 - Every template must be mentioned in `SKILL.md`, and external actions must be pinned as `@<40-character SHA> # vX.Y.Z`. Get the value from `python3 skills/github-actions/scripts/resolve_action.py owner/repo`, never from memory.
