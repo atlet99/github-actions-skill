@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/atlet99/github-actions-skill/security/advisories/new
     about: Report security problems privately, not in a public issue.
   - name: Install, update or roll back
-    url: https://github.com/atlet99/github-actions-skill#install
+    url: https://github.com/atlet99/github-actions-skill/blob/main/docs/install.md
     about: Commands for every supported agent.

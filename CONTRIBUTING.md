@@ -111,6 +111,24 @@ Every issue starts from a form. Then [`issues.yml`](.github/workflows/issues.yml
 
 The comment on a `stale` issue gives the closing date. Any comment cancels it, and a comment by the author reopens an expired issue.
 
+### From an issue to a release
+
+1. A maintainer adds `confirmed` and an assignee, so the issue does not expire.
+2. The work goes into a branch from a fresh `main`.
+3. The pull request description starts with `Closes #16`. GitHub then [links the two](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue): the issue shows the pull request under **Development**.
+4. Merging into `main` closes the issue, and triage removes its status labels.
+5. If the change is released, the version is in the [changelog](CHANGELOG.md).
+
+| In the description | Effect |
+| :--- | :--- |
+| `Closes #16` (also `Fixes`, `Resolves`) | Closes the issue on merge |
+| `Closes #16, closes #17` | Closes both; the word is needed before each number |
+| `Part of #16` | Only a mention: the issue stays open |
+
+Put the keyword in the description, not in the title or a commit: the title becomes the changelog entry, and a keyword in a commit does not link the pull request. It works only for pull requests into `main`.
+
+### Duplicates and labels
+
 To close a duplicate, choose **Close as duplicate**: the `duplicate` label is added by itself. Labels are listed in [`labels.json`](.github/labels.json); edit that file, not the repository settings.
 
 ## Releases
@@ -118,7 +136,7 @@ To close a duplicate, choose **Close as duplicate**: the `duplicate` label is ad
 The [release workflow](.github/workflows/release.yml) runs after a merge that changed `skills/github-actions/`, `opencode.js` or `package.json`:
 
 1. picks the version: `[FEATURE]` or `[ADD]` raises the minor version, anything else the patch version;
-2. writes it to `SKILL.md`, the manifests, both marketplaces and the README, and runs the checks;
+2. writes it to `SKILL.md`, the manifests, both marketplaces, the README and `docs/install.md`, and runs the checks;
 3. signs the package, updates `CHANGELOG.md`, creates the tag and publishes the release.
 
 For a major version, the maintainer sets the number by hand in all of these files and runs `claude plugin validate . --strict` first. Mistakes are fixed in the next version.

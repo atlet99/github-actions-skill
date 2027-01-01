@@ -26,9 +26,11 @@ def check_manifests():
 
     version = loaded[0]["version"]
     assert re.fullmatch(r"\d+\.\d+\.\d+", version), "version must be X.Y.Z"
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    tags = set(re.findall(r"\bv\d+\.\d+\.\d+\b", readme))
-    assert tags == {f"v{version}"}, f"README.md must use tag v{version}, found {tags}"
+    for path in ("README.md", "docs/install.md"):
+        text = (ROOT / path).read_text(encoding="utf-8")
+        # "# vX.Y.Z" is the version of a pinned action in an example
+        tags = set(re.findall(r"(?<!# )\bv\d+\.\d+\.\d+\b", text))
+        assert tags == {f"v{version}"}, f"{path} must use tag v{version}, found {tags}"
     return version
 
 

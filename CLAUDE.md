@@ -32,7 +32,7 @@ Never commit to `main` directly. Every change goes through a branch and a pull r
 1. `git switch main && git pull --ff-only`
 2. `git switch -c <type>/<short-name>`, for example `feature/agent-marketplaces` or `fix/tag-lookup`. One topic per branch.
 3. Make the change, run the checks above, and commit only the files it needs. Every commit must be signed.
-4. Check the signatures: `git log --format='%G? %h %s' origin/main..HEAD` must show `G` on every line. Then `git push -u origin HEAD` and `gh pr create`. Title: commit format. Body: a few bullets on what changed and why, plus anything not verified. No diff retelling, no filler.
+4. Check the signatures: `git log --format='%G? %h %s' origin/main..HEAD` must show `G` on every line. Then `git push -u origin HEAD` and `gh pr create`. Title: commit format. Body: `Closes #N` on the first line if there is an issue (`Part of #N` if work remains), then a few bullets on what changed and why, plus anything not verified. No diff retelling, no filler.
 5. Wait for CI and fix failures in the same branch. The user merges, by squash: the title becomes the commit and the changelog entry.
 6. After the merge, return to step 1 and delete the local branch.
 
@@ -49,13 +49,13 @@ The only direct commit to `main` is the version and changelog from the release w
 
 ## Rules that are easy to break
 
-- `name`, `version` and `description` must match in all four manifests (`package.json` included), and `metadata.version` in `SKILL.md` must equal that version. So must `ref` in both `marketplace.json` files and every tag in `README.md`.
+- `name`, `version` and `description` must match in all four manifests (`package.json` included), and `metadata.version` in `SKILL.md` must equal that version. So must `ref` in both `marketplace.json` files and every tag in `README.md` and `docs/install.md`.
 - Merging a change to `skills/github-actions/`, `opencode.js` or `package.json` publishes an immutable, signed release through `release.yml`; it cannot be undone or reissued. The workflow picks the version from the commit types (`FEATURE` and `ADD`: minor, otherwise patch) and writes it everywhere with `.github/scripts/bump_version.py`. Never raise the version in a pull request, except for a major one. Do not create tags by hand.
 - `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. `.github/scripts/add_contributors.py` adds the people to thank, without the owner, bots and AI assistants. Do not edit it; a new commit type needs a group in `cliff.toml`.
 - A release needs at least two assets: Gemini CLI treats a single one as an extension archive and fails to install.
 - Skill text is in English.
 - `CONTRIBUTING.md` explains checks, sources and releases to people: keep it in step with this file. After changing the skill `description`, test it with `tests/trigger_queries.json`.
-- Command blocks in `README.md` are for pasting: one task per block, no `#` comments (zsh runs them as commands) and no placeholders. The release workflow updates the tags in them.
+- `README.md` shows only the main install commands; `docs/install.md` has all agents, updates and rollback. Change both together. Command blocks in them are for pasting: one task per block, no `#` comments (zsh runs them as commands) and no placeholders. The release workflow updates the tags in them.
 - A line that warns against something dangerous (such as `curl | bash`) trips the scanner. Its exact text is listed in `REVIEWED`, so editing that line means updating the entry too.
 - Every new entry in `PATTERNS` needs a case in `ScanText.test_bad_lines`; the test fails otherwise.
 - `tests/agent_skills.py` holds the Agent Skills specification as checks; its docstring is the checklist. `spec-watch.yml` compares `SPEC_COMMIT` with upstream weekly and opens an issue on changes: review them, update the checks and their cases in `tests/test_agent_skills.py`, then raise `SPEC_COMMIT`.
