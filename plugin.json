@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "github-actions-skill",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "description": "Agent skill for writing, reviewing, securing and updating GitHub Actions workflows and custom actions.",
   "author": {
     "name": "Abdurakhman Rakhmankulov",
