@@ -65,13 +65,13 @@ Pushing and moving tags, force-pushing, creating releases, publishing packages, 
 | SemVer, tags, releases of your own actions and reusable workflows | `references/versioning.md` |
 | 2026 platform changes, runners, version snapshot, sources | `references/platform-2026.md` |
 
-## Templates (`assets/templates/`)
+## Templates
 
-- `ci.yml`: checks for PRs and main (Node.js example)
-- `deploy-oidc.yml`: build, attestation, deployment to AWS through OIDC
-- `release-action.yml`: release of your own action, moving the `v1` and `v1.2` tags
-- `reusable-build.yml`: reusable workflow
-- `composite-action.yml`: composite action
-- `dependabot.yml`: dependency updates
+- `assets/templates/ci.yml`: checks for PRs and main (Node.js example)
+- `assets/templates/deploy-oidc.yml`: build, attestation, deployment to AWS through OIDC
+- `assets/templates/release-action.yml`: release of your own action, moving the `v1` and `v1.2` tags
+- `assets/templates/reusable-build.yml`: reusable workflow
+- `assets/templates/composite-action.yml`: composite action
+- `assets/templates/dependabot.yml`: dependency updates
 
 A template is a starting point: adapt commands, names and paths to the project, remove what is not needed, and refresh the SHAs with `resolve_action.py`.
