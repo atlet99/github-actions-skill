@@ -8,7 +8,7 @@ select = ["E", "W", "F", "I", "B", "UP", "SIM", "S", "RUF"]
 ignore = ["E501"]
 
 [lint.per-file-ignores]
-# These run `git` from PATH with a validated argument list and no shell
-".github/scripts/bump_version.py" = ["S603", "S607"]
+# These run `git` or `gh` from PATH with a validated argument list and no shell
+".github/scripts/*.py" = ["S603", "S607"]
 "skills/github-actions/scripts/resolve_action.py" = ["S603", "S607"]
 "tests/*" = ["S101"]

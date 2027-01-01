@@ -1,6 +1,6 @@
 """Agent Skills specification as checks. `check(skill_dir)` returns a list of errors.
 
-Source: https://github.com/agentskills/agentskills at 83021e2 (2026-11-04):
+Source: https://github.com/agentskills/agentskills at SPEC_COMMIT:
 docs/specification.mdx, docs/skill-creation/*.mdx and skills-ref (the reference validator,
 which its authors call a demonstration, so its rules are repeated here and not imported).
 
@@ -23,6 +23,9 @@ import subprocess
 import sys
 
 import yaml
+
+# The reviewed commit of 2026-11-04. .github/scripts/check_spec.py compares it with upstream every week.
+SPEC_COMMIT = "83021e2be457a9b6679148719c1f6074f0ad975e"
 
 FIELDS = {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}
 BUNDLED = ("scripts", "references", "assets")
