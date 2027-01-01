@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 
+import agent_skills
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -32,24 +33,12 @@ def check_manifests():
 
 
 def check_skill(version):
-    text = (SKILL_DIR / "SKILL.md").read_text(encoding="utf-8")
-    match = re.match(r"---\n(.*?)\n---\n", text, re.S)
-    assert match, "SKILL.md has no frontmatter"
-    fields = yaml.safe_load(match[1])
+    errors = agent_skills.check(SKILL_DIR)
+    assert not errors, "Agent Skills specification:\n" + "\n".join(errors)
 
-    name = fields["name"]
-    assert re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and len(name) <= 64, "invalid skill name"
-    assert name == SKILL_DIR.name, "skill name must match its directory"
-    assert 1 <= len(fields["description"]) <= 1024, "description must be 1-1024 characters"
-    assert 1 <= len(fields["compatibility"]) <= 500, "compatibility must be 1-500 characters"
-    assert all(isinstance(v, str) for v in fields["metadata"].values()), "metadata must be strings"
+    fields, _ = agent_skills.parse((SKILL_DIR / "SKILL.md").read_text(encoding="utf-8"))
     assert fields["metadata"]["version"] == version, "SKILL.md version differs from the manifests"
-    assert len(text.splitlines()) < 500, "SKILL.md must stay under 500 lines"
-
-    for path in re.findall(r"`((?:references|scripts)/[\w.-]+)`", text):
-        assert (SKILL_DIR / path).is_file(), f"SKILL.md refers to missing {path}"
     for path in (SKILL_DIR / "assets/templates").iterdir():
-        assert f"`{path.name}`" in text, f"SKILL.md does not mention template {path.name}"
         yaml.safe_load(path.read_text(encoding="utf-8"))
 
 

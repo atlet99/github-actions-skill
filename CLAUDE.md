@@ -57,7 +57,8 @@ The only direct commit to `main` is the version and changelog from the release w
 - Command blocks in `README.md` are for pasting: one task per block, no `#` comments (zsh runs them as commands) and no placeholders. The release workflow updates the tags in them.
 - A line that warns against something dangerous (such as `curl | bash`) trips the scanner. Its exact text is listed in `REVIEWED`, so editing that line means updating the entry too.
 - Every new entry in `PATTERNS` needs a case in `ScanText.test_bad_lines`; the test fails otherwise.
-- Every template must be mentioned in `SKILL.md`, and external actions must be pinned as `@<40-character SHA> # vX.Y.Z`. Get the value from `python3 skills/github-actions/scripts/resolve_action.py owner/repo`, never from memory.
+- `tests/agent_skills.py` holds the Agent Skills specification as checks; its docstring is the checklist and names the upstream commit. When the specification changes, update the checks, their cases in `tests/test_agent_skills.py` and that commit.
+- Every file in `scripts/`, `references/` and `assets/` must be named in `SKILL.md` by its path from the skill root, and every script must support `--help`. External actions must be pinned as `@<40-character SHA> # vX.Y.Z`. Get the value from `python3 skills/github-actions/scripts/resolve_action.py owner/repo`, never from memory.
 - Action versions also appear in `references/platform-2026.md` (a dated snapshot), `references/updating.md` and the templates. Dependabot covers only `.github/` and `requirements.txt`, so update these by hand. Tool versions in the install hints of `check.sh` too.
 - `SECURITY.md` describes what the scripts run, which hosts they contact and what CI checks. Update it when any of that changes.
 - `triage.yml` labels pull requests by title type and changed paths: update its patterns when files move. It runs with a write token, so it must never use code from a pull request.
