@@ -12,105 +12,224 @@ An [Agent Skill](https://agentskills.io) that helps coding agents write, review,
 - **Dependencies:** SHA pinning, `actions.lock`, Dependabot, major version upgrades
 - **Releases:** SemVer, tags and releases for your own actions and reusable workflows
 - **Platform changes of 2026:** new syntax, runner labels, removed features
-- **Live versions:** a script resolves action tags to commit SHAs, so the agent does not guess them
+- **Safe versions:** a script finds the commit SHA of an action, skips versions with known vulnerabilities and verifies existing pins
 - **Templates:** CI, OIDC deploy, reusable workflow, composite action, action release, Dependabot
 
 ## Install
 
-### As a plugin
+Pick your agent, copy the block and paste it into a terminal:
 
-Claude Code:
+[Claude Code](#claude-code) · [Codex](#codex) · [GitHub Copilot CLI](#github-copilot-cli) · [VS Code](#vs-code) · [Gemini CLI](#gemini-cli) · [Cursor, OpenCode, Antigravity and others](#cursor-opencode-antigravity-and-others)
+
+You get the latest [release](https://github.com/atlet99/github-actions-skill/releases), not the `main` branch.
+
+### Claude Code
 
 ```bash
 claude plugin marketplace add atlet99/github-actions-skill
 claude plugin install github-actions-skill@github-actions-skill
 ```
 
-| Agent | How to install |
-| :--- | :--- |
-| Codex | `codex plugin marketplace add atlet99/github-actions-skill`, then install the plugin from that marketplace in the app |
-| GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill`, then `copilot plugin install github-actions-skill@github-actions-skill` |
-| VS Code | Run **Chat: Manage Plugin Marketplaces** from the Command Palette, add `atlet99/github-actions-skill`, then install the plugin |
-| Gemini CLI | `gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.0` |
+<details>
+<summary>Update, pin a version or roll back</summary>
 
-### As a skill, for any other agent
-
-With [GitHub CLI](https://cli.github.com/manual/gh_skill_install), which installs the latest release:
+Update, then start a new session or run `/reload-plugins`:
 
 ```bash
-gh skill install atlet99/github-actions-skill github-actions --agent cursor
+claude plugin marketplace update github-actions-skill
+claude plugin update github-actions-skill@github-actions-skill
 ```
 
-Replace `cursor` with your agent, for example `antigravity-cli`, `opencode`, `kiro-cli` or `roo`. Add `--scope user` to install for all projects.
-
-Without GitHub CLI, use `npx skills add atlet99/github-actions-skill@v1.1.0`, or unpack `github-actions.skill` (a ZIP archive) from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) into the directory your agent scans, usually `.agents/skills/`.
-
-## Usage
-
-Ask for what you need, for example:
-
-```text
-Review .github/workflows for security problems
-Add a CI workflow for this project
-Update all actions to their latest versions and pin them by SHA
-```
-
-## Versions
-
-Marketplaces install the latest released tag, not the `main` branch. In every release, the tag, the manifests and both marketplace catalogs carry the same version, so a catalog added at a tag always installs that version.
-
-To stay on one version, or to roll back, choose it on the [releases page](https://github.com/atlet99/github-actions-skill/releases), put its tag instead of `v1.1.0` and run:
+Switch to a specific version:
 
 ```bash
-# Claude Code
 claude plugin marketplace remove github-actions-skill
 claude plugin marketplace add atlet99/github-actions-skill@v1.1.0
 claude plugin install github-actions-skill@github-actions-skill
+```
 
-# Codex, then install the plugin again in the app
+</details>
+
+### Codex
+
+```bash
+codex plugin marketplace add atlet99/github-actions-skill
+```
+
+Then open the plugin list in the app and install **GitHub Actions Skill**.
+
+<details>
+<summary>Update, pin a version or roll back</summary>
+
+Update:
+
+```bash
+codex plugin marketplace upgrade github-actions-skill
+```
+
+Switch to a specific version, then install the plugin again in the app:
+
+```bash
 codex plugin marketplace remove github-actions-skill
 codex plugin marketplace add atlet99/github-actions-skill --ref v1.1.0
+```
 
-# GitHub Copilot CLI
+</details>
+
+### GitHub Copilot CLI
+
+```bash
+copilot plugin marketplace add atlet99/github-actions-skill
+copilot plugin install github-actions-skill@github-actions-skill
+```
+
+<details>
+<summary>Update, pin a version or roll back</summary>
+
+Update:
+
+```bash
+copilot plugin marketplace update github-actions-skill
+copilot plugin update github-actions-skill
+```
+
+Switch to a specific version:
+
+```bash
 copilot plugin marketplace remove github-actions-skill --force
 copilot plugin marketplace add atlet99/github-actions-skill#v1.1.0
 copilot plugin install github-actions-skill@github-actions-skill
-
-# Gemini CLI
-gemini extensions uninstall github-actions-skill
-gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.0
-
-# Any other agent, with GitHub CLI
-gh skill install atlet99/github-actions-skill github-actions --agent cursor --pin v1.1.0 --force
 ```
 
-On a first install, skip the `remove` and `uninstall` lines: they delete the installed plugin. To return to the latest version, repeat the commands without the tag.
+</details>
 
-Version 1.0.0 named its marketplace `atlet99`: when rolling back to it, install `github-actions-skill@atlet99`.
+### VS Code
 
-To update:
+1. Open the Command Palette and run **Chat: Manage Plugin Marketplaces**.
+2. Choose **Add Marketplace...** and paste:
 
-| Agent | Command |
-| :--- | :--- |
-| Claude Code | `claude plugin update github-actions-skill@github-actions-skill` |
-| Codex | `codex plugin marketplace upgrade github-actions-skill` |
-| GitHub Copilot CLI | `copilot plugin update github-actions-skill` |
-| Any other, with GitHub CLI | `gh skill update github-actions` |
+   ```text
+   atlet99/github-actions-skill
+   ```
 
-Releases are immutable and signed by GitHub Actions, without long-lived keys. To verify one:
+3. Find **GitHub Actions Skill** in the plugin list and install it.
+
+### Gemini CLI
+
+```bash
+gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.0
+```
+
+<details>
+<summary>Switch to another version</summary>
+
+Run this, then restart Gemini CLI:
+
+```bash
+gemini extensions uninstall github-actions-skill
+gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.0
+```
+
+</details>
+
+### Cursor, OpenCode, Antigravity and others
+
+Run this in your project. It needs [GitHub CLI](https://cli.github.com) and installs into `.agents/skills/`, which Cursor, OpenCode, Antigravity, Cline and Amp share:
+
+```bash
+gh skill install atlet99/github-actions-skill github-actions --agent universal
+```
+
+Kiro:
+
+```bash
+gh skill install atlet99/github-actions-skill github-actions --agent kiro-cli
+```
+
+Roo Code:
+
+```bash
+gh skill install atlet99/github-actions-skill github-actions --agent roo
+```
+
+For any other agent, take its name from `gh skill install --help`. Add `--scope user` to install for all your projects.
+
+<details>
+<summary>Update, pin a version or roll back</summary>
+
+Update, including a pinned version (confirm when asked):
+
+```bash
+gh skill update github-actions --unpin
+```
+
+Switch to a specific version (replace `universal` with your agent if you used another one):
+
+```bash
+gh skill install atlet99/github-actions-skill github-actions --agent universal --pin v1.1.0 --force
+```
+
+</details>
+
+<details>
+<summary>Without GitHub CLI</summary>
+
+With Node.js:
+
+```bash
+npx skills add atlet99/github-actions-skill@v1.1.0
+```
+
+Or download `github-actions.skill` from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) and unpack it (it is a ZIP archive) into `.agents/skills/`.
+
+</details>
+
+### About versions
+
+- To roll back, replace `v1.1.0` in the command with any tag from the [releases page](https://github.com/atlet99/github-actions-skill/releases). A marketplace added at a tag always installs that version.
+- `marketplace remove` also deletes the installed plugin. If the marketplace was not added before, ignore its error.
+- To return to the latest version, remove the marketplace and repeat the install commands.
+- Version 1.0.0 named its marketplace `atlet99`, so its plugin is `github-actions-skill@atlet99`.
+
+## Usage
+
+Ask your agent in plain words. The skill activates by itself:
+
+```text
+Review .github/workflows for security problems
+```
+
+```text
+Add a CI workflow for this project
+```
+
+```text
+Update all actions to their latest versions and pin them by SHA
+```
+
+## Verify a release
+
+Releases are immutable and signed by GitHub Actions, without long-lived keys.
 
 ```bash
 gh release verify v1.1.0 --repo atlet99/github-actions-skill
-gh release download v1.1.0 --repo atlet99/github-actions-skill --pattern github-actions.skill
-gh attestation verify github-actions.skill --repo atlet99/github-actions-skill \
-  --signer-workflow atlet99/github-actions-skill/.github/workflows/release.yml
 ```
+
+<details>
+<summary>Verify the downloaded package</summary>
+
+```bash
+gh release download v1.1.0 --repo atlet99/github-actions-skill --pattern github-actions.skill
+gh attestation verify github-actions.skill --repo atlet99/github-actions-skill --signer-workflow atlet99/github-actions-skill/.github/workflows/release.yml
+```
+
+</details>
 
 ## Requirements
 
 | Tool | Needed for |
 | :--- | :--- |
-| `git`, `python3`, network access to `github.com` | Resolving action versions |
+| `git`, `python3`, network access to `github.com` and `api.github.com` | Resolving and verifying action versions |
 | `bash` | Running the checks |
 | [`actionlint`](https://github.com/rhysd/actionlint), [`zizmor`](https://github.com/zizmorcore/zizmor), [`gh`](https://cli.github.com) | Optional: syntax, security and lockfile checks. Missing tools are skipped |
 
@@ -122,8 +241,8 @@ Everything is in [`skills/github-actions`](skills/github-actions):
 | :--- | :--- |
 | [`SKILL.md`](skills/github-actions/SKILL.md) | Workflow and mandatory rules, loaded when the skill activates |
 | [`references/`](skills/github-actions/references) | Security, style, updating, versioning and platform details, read on demand |
-| [`scripts/resolve_action.py`](skills/github-actions/scripts/resolve_action.py) | Prints the latest stable tag and commit SHA of an action |
-| [`scripts/check.sh`](skills/github-actions/scripts/check.sh) | Runs the installed linters without changing files |
+| [`scripts/resolve_action.py`](skills/github-actions/scripts/resolve_action.py) | Prints a safe version of an action with its commit SHA, and verifies existing pins |
+| [`scripts/check.sh`](skills/github-actions/scripts/check.sh) | Verifies pins and runs the installed linters, without changing files |
 | [`assets/templates/`](skills/github-actions/assets/templates) | Starting points for workflows and actions |
 
 ## Security
@@ -135,20 +254,28 @@ Everything is in [`skills/github-actions`](skills/github-actions):
 
 ## Development
 
+Set up once:
+
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
-pip install --require-hashes --only-binary :all: -r requirements.txt
+.venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt
+```
 
-python tests/security_check.py        # skill security
-python tests/validate.py              # specification and manifests
-python -m unittest discover -s tests  # tests of the security check
-ruff check . && ruff format --check .
+Run the same checks as CI:
+
+```bash
+source .venv/bin/activate
+python tests/security_check.py
+python tests/validate.py
+python -m unittest discover -s tests
+python skills/github-actions/scripts/resolve_action.py --verify .github skills
+ruff check .
+ruff format --check .
 shellcheck skills/github-actions/scripts/*.sh
 zizmor .github
 ```
 
-CI runs the same commands. `claude plugin validate . --strict` is worth running before a release.
+`claude plugin validate . --strict` is worth running before a release.
 
 ### Releasing
 
