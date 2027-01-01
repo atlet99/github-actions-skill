@@ -1,0 +1,50 @@
+name: Bug in a script or template
+description: resolve_action.py, check.sh or a workflow template does not work
+labels: [bug, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: Remove tokens, internal host names and other private data before posting.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - resolve_action.py
+        - check.sh
+        - Workflow or action template
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The command you ran, or the template and your changes to it.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Actual output
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Skill version
+      description: The `version` field in `SKILL.md`.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system and Python version. Mention GitHub Enterprise Server if you use it.
