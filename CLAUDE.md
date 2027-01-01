@@ -54,6 +54,7 @@ The only direct commit to `main` is the version and changelog from the release w
 - `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. Do not edit it; a new commit type needs a group in `cliff.toml`.
 - A release needs at least two assets: Gemini CLI treats a single one as an extension archive and fails to install.
 - Skill text is in English.
+- `CONTRIBUTING.md` explains checks, sources and releases to people: keep it in step with this file. After changing the skill `description`, test it with `tests/trigger_queries.json`.
 - Command blocks in `README.md` are for pasting: one task per block, no `#` comments (zsh runs them as commands) and no placeholders. The release workflow updates the tags in them.
 - A line that warns against something dangerous (such as `curl | bash`) trips the scanner. Its exact text is listed in `REVIEWED`, so editing that line means updating the entry too.
 - Every new entry in `PATTERNS` needs a case in `ScanText.test_bad_lines`; the test fails otherwise.

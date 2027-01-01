@@ -1,0 +1,22 @@
+[
+  { "query": "can you make my tests run on every pull request? repo is on github, node project", "should_trigger": true },
+  { "query": "the deploy job is red since this morning, here's the log: \"Error: Could not assume role with OIDC: Not authorized to perform sts:AssumeRoleWithWebIdentity\"", "should_trigger": true },
+  { "query": "is it safe that we use pull_request_target to label PRs from forks?", "should_trigger": true },
+  { "query": "bump all the actions we use, some are ancient (checkout v3...)", "should_trigger": true },
+  { "query": "we want to publish our npm package automatically whenever I push a tag", "should_trigger": true },
+  { "query": "Review .github/workflows/release.yml before I merge", "should_trigger": true },
+  { "query": "dependabot keeps opening 15 PRs a week, can we group them", "should_trigger": true },
+  { "query": "i have the same build steps copy-pasted in four repos' pipelines, how do I share them", "should_trigger": true },
+  { "query": "write an action.yml for my python linter so other people can use it", "should_trigger": true },
+  { "query": "how do I stop old CI runs when I push again to the same PR", "should_trigger": true },
+  { "query": "rebase my feature branch on main and squash the last three commits", "should_trigger": false },
+  { "query": "write a .gitlab-ci.yml that builds and tests our go service", "should_trigger": false },
+  { "query": "write the Terraform for an IAM role that an EC2 instance can assume", "should_trigger": false },
+  { "query": "set up a cron entry on my server that backs up postgres every night", "should_trigger": false },
+  { "query": "pytest passes on my laptop but test_orders fails for my colleague, help me find the flaky fixture", "should_trigger": false },
+  { "query": "open a github issue describing the login bug we just found", "should_trigger": false },
+  { "query": "our Dockerfile takes 10 minutes to build, speed it up", "should_trigger": false },
+  { "query": "make a Jenkinsfile with a parallel lint and test stage", "should_trigger": false },
+  { "query": "write a github readme with badges for this project", "should_trigger": false },
+  { "query": "explain what the GitHub REST API returns for a pull request's mergeable_state", "should_trigger": false }
+]
