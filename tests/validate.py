@@ -9,6 +9,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = ROOT / "skills/github-actions"
 MANIFESTS = (".claude-plugin/plugin.json", "plugin.json", "gemini-extension.json")
+MARKETPLACES = (".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json")
 
 
 def check_manifests():
@@ -17,8 +18,10 @@ def check_manifests():
         values = {manifest[key] for manifest in loaded}
         assert len(values) == 1, f"{key} differs between manifests: {values}"
 
-    market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
-    assert [p["name"] for p in market["plugins"]] == [loaded[0]["name"]], "marketplace entry name"
+    for path in MARKETPLACES:
+        market = json.loads((ROOT / path).read_text(encoding="utf-8"))
+        assert market["name"] == "atlet99", f"{path}: README.md installs from marketplace atlet99"
+        assert [p["name"] for p in market["plugins"]] == [loaded[0]["name"]], f"{path}: entry name"
 
     version = loaded[0]["version"]
     assert re.fullmatch(r"\d+\.\d+\.\d+", version), "version must be X.Y.Z"
