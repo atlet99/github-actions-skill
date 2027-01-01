@@ -152,6 +152,11 @@ jobs:
           TAG: ${{ needs.prepare.outputs.tag }}
           SHA: ${{ steps.commit.outputs.sha }}
         run: |
+          # Installing from a tag must give that same version in every catalog.
+          for catalog in .claude-plugin/marketplace.json .agents/plugins/marketplace.json; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$catalog?ref=$SHA" |
+              jq -e --arg tag "$TAG" 'all(.plugins[]; .source.ref == $tag)' > /dev/null
+          done
           gh release create "$TAG" release/assets/* \
             --target "$SHA" --title "$TAG" --notes-file release/notes.md
           echo "Released $TAG" >> "$GITHUB_STEP_SUMMARY"
