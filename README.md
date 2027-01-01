@@ -34,7 +34,7 @@ Switch to a specific version:
 
 ```bash
 claude plugin marketplace remove github-actions-skill
-claude plugin marketplace add atlet99/github-actions-skill@v1.1.3
+claude plugin marketplace add atlet99/github-actions-skill@v1.1.4
 claude plugin install github-actions-skill@github-actions-skill
 ```
 
@@ -58,7 +58,7 @@ gh skill update github-actions --unpin
 Switch to a specific version:
 
 ```bash
-gh skill install atlet99/github-actions-skill github-actions --agent universal --pin v1.1.3 --force
+gh skill install atlet99/github-actions-skill github-actions --agent universal --pin v1.1.4 --force
 ```
 
 </details>
@@ -82,7 +82,7 @@ Switch to a specific version, then install the plugin again in the app:
 
 ```bash
 codex plugin marketplace remove github-actions-skill
-codex plugin marketplace add atlet99/github-actions-skill --ref v1.1.3
+codex plugin marketplace add atlet99/github-actions-skill --ref v1.1.4
 ```
 
 </details>
@@ -106,7 +106,7 @@ Switch to a specific version:
 
 ```bash
 copilot plugin marketplace remove github-actions-skill --force
-copilot plugin marketplace add atlet99/github-actions-skill#v1.1.3
+copilot plugin marketplace add atlet99/github-actions-skill#v1.1.4
 copilot plugin install github-actions-skill@github-actions-skill
 ```
 
@@ -130,14 +130,14 @@ copilot plugin install github-actions-skill@github-actions-skill
 <summary><b>Gemini CLI</b></summary>
 
 ```bash
-gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.3
+gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.4
 ```
 
 Update or switch to another version, then restart Gemini CLI:
 
 ```bash
 gemini extensions uninstall github-actions-skill
-gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.3
+gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.4
 ```
 
 </details>
@@ -169,7 +169,7 @@ For any other agent, take its name from `gh skill install --help`. Add `--scope 
 With Node.js:
 
 ```bash
-npx skills add atlet99/github-actions-skill@v1.1.3
+npx skills add atlet99/github-actions-skill@v1.1.4
 ```
 
 Or download `github-actions.skill` from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) and unpack it (it is a ZIP archive) into `.agents/skills/`.
@@ -212,7 +212,7 @@ The scripts need `git`, `python3`, `bash` and access to `github.com` and `api.gi
 ## About versions
 
 - You get the latest [release](https://github.com/atlet99/github-actions-skill/releases), not the `main` branch. What changed is in the [changelog](CHANGELOG.md).
-- To roll back, replace `v1.1.3` in the command for your agent with any released tag.
+- To roll back, replace `v1.1.4` in the command for your agent with any released tag.
 - A marketplace added at a tag always installs that version. To return to the latest one, remove the marketplace and repeat the install commands.
 - `marketplace remove` also deletes the installed plugin. If the marketplace was not added before, ignore its error.
 - Version 1.0.0 named its marketplace `atlet99`, so its plugin is `github-actions-skill@atlet99`.
@@ -225,14 +225,14 @@ The scripts need `git`, `python3`, `bash` and access to `github.com` and `api.gi
 Releases are immutable and signed by GitHub Actions, without long-lived keys. Check one before installing:
 
 ```bash
-gh release verify v1.1.3 --repo atlet99/github-actions-skill
+gh release verify v1.1.4 --repo atlet99/github-actions-skill
 ```
 
 <details>
 <summary>Verify the downloaded package</summary>
 
 ```bash
-gh release download v1.1.3 --repo atlet99/github-actions-skill --pattern github-actions.skill
+gh release download v1.1.4 --repo atlet99/github-actions-skill --pattern github-actions.skill
 gh attestation verify github-actions.skill --repo atlet99/github-actions-skill --signer-workflow atlet99/github-actions-skill/.github/workflows/release.yml
 ```
 
