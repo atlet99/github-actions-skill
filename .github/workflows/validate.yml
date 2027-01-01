@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '23 6 * * 1' # new zizmor audits and advisories apply to unchanged code too
+  workflow_dispatch:
 
 permissions: {}
 
@@ -11,14 +14,57 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    name: Validate skill
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 tests/validate.py
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Install tools into .venv
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      - name: Check skill security
+        run: python tests/security_check.py
+
+      - name: Check specification and manifests
+        if: ${{ !cancelled() }}
+        run: python tests/validate.py
+
+      - name: Test the security check
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tests
+
+      - name: Lint Python
+        if: ${{ !cancelled() }}
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Lint shell scripts
+        if: ${{ !cancelled() }}
+        run: shellcheck skills/github-actions/scripts/*.sh
+
+      - name: Audit workflows
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: zizmor .github
