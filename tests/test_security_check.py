@@ -39,6 +39,9 @@ class ScanText(unittest.TestCase):
                 self.assertIn(rule, rules(check.scan_text(line)))
         self.assertLessEqual(check.PATTERNS.keys(), cases.keys(), "a pattern has no test")
 
+    def test_stateless_installation_token(self):
+        self.assertIn("secret", rules(check.scan_text("ghs_123456_eyJ" + "a1" * 12 + ".x-y")))
+
     def test_lookalike_host(self):
         for url in ("https://github.com.evil.io/x", "https://github.com@evil.io/x"):
             with self.subTest(url=url):

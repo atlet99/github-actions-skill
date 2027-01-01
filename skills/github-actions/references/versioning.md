@@ -21,7 +21,7 @@ Never attach floating tags to releases: an immutable release locks its tag forev
 
 ## Immutable releases
 
-Enabled in the repository or organization settings. Once published, the release's tag and files cannot be changed or deleted (the tag cannot be reused even after the release is deleted). A release attestation is created.
+Enabled in the repository or organization settings. Applies only to releases published after that. The files and the tag of such a release are locked: the tag can be deleted only after the release, and its name can never be reused. The title and notes stay editable. A release attestation is created.
 
 Order: **draft → attach all files → publish.** To verify: `gh release verify v1.4.2`, `gh release verify-asset v1.4.2 ./file`.
 
@@ -62,6 +62,6 @@ The lockfile does not cover reusable workflows, so a SHA is mandatory here for e
 - Release on tag: `on.push.tags: ['v[0-9]+.[0-9]+.[0-9]+']`.
 - Release notes: `--generate-notes`, categories in `.github/release.yml`.
 - Automation based on Conventional Commits: `googleapis/release-please-action`.
-- A release created with `GITHUB_TOKEN` **does not trigger** other workflows (`on: release` will not fire). Publish in the same workflow through `needs`.
+- A release created with `GITHUB_TOKEN` **does not trigger** other workflows (`on: release` will not fire). Publish in the same workflow through `needs`. The exceptions are `workflow_dispatch`, `repository_dispatch`, and `pull_request` runs, which wait for approval.
 - Docker: tags `1.4.2`, `1.4`, `1`, `sha-<commit>` (`docker/metadata-action`); deploy by digest, not by `latest`.
-- Publishing to npm, PyPI and the like: trusted publishing through OIDC instead of tokens.
+- Publishing to npm, PyPI and the like: trusted publishing through OIDC instead of tokens. For npm it needs `id-token: write`, npm 11.5.1+, Node.js 22.14+ and a GitHub-hosted runner. npm plans to end direct publishing with tokens that bypass 2FA on February 28, 2027.

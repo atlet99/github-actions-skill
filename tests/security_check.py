@@ -63,7 +63,7 @@ PATTERNS = {
     "permission-bypass": r"--dangerously-|--yolo\b|\bbypassPermissions\b",
     "load-time-command": r"!`|^```!",
     "html-comment": r"<!--",
-    "secret": r"\bgh[pousr]_[A-Za-z0-9]{30,}|\bgithub_pat_\w{30,}|\b(AKIA|ASIA)[A-Z0-9]{16}\b"
+    "secret": r"\bgh[pousr]_\w{30,}|\bgithub_pat_\w{30,}|\b(AKIA|ASIA)[A-Z0-9]{16}\b"
     r"|\bsk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----",
     "encoded-blob": r"(?<![\w/+.-])(?![0-9a-f]{40}\b)(?=[\w/+]*\d)(?=[\w/+]*[A-Z])[A-Za-z0-9+/]{60,}"
     r"|\b[0-9a-fA-F]{65,}\b",
