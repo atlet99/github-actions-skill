@@ -33,6 +33,8 @@ CI also verifies every action pinned in the skill and the workflows: the SHA mus
 
 CI also runs `ruff` with its security rules, `shellcheck`, and `zizmor` on the workflows. The tools are installed from hash-pinned wheels.
 
+[`spec-watch.yml`](.github/workflows/spec-watch.yml) compares the Agent Skills specification with the commit our checks follow every week. It opens an issue if the specification changed, or if that commit is no longer in the upstream history. It reads only the list of changed files and runs no upstream code.
+
 These checks catch mistakes and obvious attacks. They do not replace a human review of each change.
 
 ## Installing safely
