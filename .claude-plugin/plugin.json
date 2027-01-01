@@ -1,7 +1,7 @@
 {
   "name": "github-actions-skill",
   "displayName": "GitHub Actions Skill",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Agent skill for writing, reviewing, securing and updating GitHub Actions workflows and custom actions.",
   "author": {
     "name": "Abdurakhman Rakhmankulov",

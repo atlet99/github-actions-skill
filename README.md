@@ -31,7 +31,7 @@ claude plugin install github-actions-skill@github-actions-skill
 | Codex | `codex plugin marketplace add atlet99/github-actions-skill`, then install the plugin from that marketplace in the app |
 | GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill`, then `copilot plugin install github-actions-skill@github-actions-skill` |
 | VS Code | Run **Chat: Manage Plugin Marketplaces** from the Command Palette, add `atlet99/github-actions-skill`, then install the plugin |
-| Gemini CLI | `gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0` |
+| Gemini CLI | `gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.0` |
 
 ### As a skill, for any other agent
 
@@ -43,7 +43,7 @@ gh skill install atlet99/github-actions-skill github-actions --agent cursor
 
 Replace `cursor` with your agent, for example `antigravity-cli`, `opencode`, `kiro-cli` or `roo`. Add `--scope user` to install for all projects.
 
-Without GitHub CLI, use `npx skills add atlet99/github-actions-skill@v1.0.0`, or unpack `github-actions.skill` (a ZIP archive) from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) into the directory your agent scans, usually `.agents/skills/`.
+Without GitHub CLI, use `npx skills add atlet99/github-actions-skill@v1.1.0`, or unpack `github-actions.skill` (a ZIP archive) from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) into the directory your agent scans, usually `.agents/skills/`.
 
 ## Usage
 
@@ -59,29 +59,29 @@ Update all actions to their latest versions and pin them by SHA
 
 Marketplaces install the latest released tag, not the `main` branch. In every release, the tag, the manifests and both marketplace catalogs carry the same version, so a catalog added at a tag always installs that version.
 
-To stay on one version, or to roll back, choose it on the [releases page](https://github.com/atlet99/github-actions-skill/releases), put its tag instead of `v1.0.0` and run:
+To stay on one version, or to roll back, choose it on the [releases page](https://github.com/atlet99/github-actions-skill/releases), put its tag instead of `v1.1.0` and run:
 
 ```bash
 # Claude Code
 claude plugin marketplace remove github-actions-skill
-claude plugin marketplace add atlet99/github-actions-skill@v1.0.0
+claude plugin marketplace add atlet99/github-actions-skill@v1.1.0
 claude plugin install github-actions-skill@github-actions-skill
 
 # Codex, then install the plugin again in the app
 codex plugin marketplace remove github-actions-skill
-codex plugin marketplace add atlet99/github-actions-skill --ref v1.0.0
+codex plugin marketplace add atlet99/github-actions-skill --ref v1.1.0
 
 # GitHub Copilot CLI
 copilot plugin marketplace remove github-actions-skill --force
-copilot plugin marketplace add atlet99/github-actions-skill#v1.0.0
+copilot plugin marketplace add atlet99/github-actions-skill#v1.1.0
 copilot plugin install github-actions-skill@github-actions-skill
 
 # Gemini CLI
 gemini extensions uninstall github-actions-skill
-gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0
+gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.1.0
 
 # Any other agent, with GitHub CLI
-gh skill install atlet99/github-actions-skill github-actions --agent cursor --pin v1.0.0 --force
+gh skill install atlet99/github-actions-skill github-actions --agent cursor --pin v1.1.0 --force
 ```
 
 On a first install, skip the `remove` and `uninstall` lines: they delete the installed plugin. To return to the latest version, repeat the commands without the tag.
@@ -100,8 +100,8 @@ To update:
 Releases are immutable and signed by GitHub Actions, without long-lived keys. To verify one:
 
 ```bash
-gh release verify v1.0.0 --repo atlet99/github-actions-skill
-gh release download v1.0.0 --repo atlet99/github-actions-skill --pattern github-actions.skill
+gh release verify v1.1.0 --repo atlet99/github-actions-skill
+gh release download v1.1.0 --repo atlet99/github-actions-skill --pattern github-actions.skill
 gh attestation verify github-actions.skill --repo atlet99/github-actions-skill \
   --signer-workflow atlet99/github-actions-skill/.github/workflows/release.yml
 ```

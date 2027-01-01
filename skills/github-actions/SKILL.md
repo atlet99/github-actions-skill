@@ -4,7 +4,7 @@ description: "GitHub Actions rules, current as of January 2027: style, security,
 license: MIT
 compatibility: "Needs git, python3 and bash. Network access to github.com to resolve action versions. Optional: actionlint, zizmor, gh."
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   author: "Abdurakhman Rakhmankulov (atlet99)"
   repository: "https://github.com/atlet99/github-actions-skill"
 ---
