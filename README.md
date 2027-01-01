@@ -15,16 +15,39 @@ An [Agent Skill](https://agentskills.io) that helps coding agents write, review,
 - **Live versions:** a script resolves action tags to commit SHAs, so the agent does not guess them
 - **Templates:** CI, OIDC deploy, reusable workflow, composite action, action release, Dependabot
 
-## Quick start
+## Install
 
-In Claude Code:
+### As a plugin
+
+Claude Code:
 
 ```bash
 claude plugin marketplace add atlet99/github-actions-skill
 claude plugin install github-actions-skill@atlet99
 ```
 
-Then ask for what you need, for example:
+| Agent | How to install |
+| :--- | :--- |
+| Codex | `codex plugin marketplace add atlet99/github-actions-skill`, then install the plugin from that marketplace in the app |
+| GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill`, then `copilot plugin install github-actions-skill@atlet99` |
+| VS Code | Run **Chat: Manage Plugin Marketplaces** from the Command Palette, add `atlet99/github-actions-skill`, then install the plugin |
+| Gemini CLI | `gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0` |
+
+### As a skill, for any other agent
+
+With [GitHub CLI](https://cli.github.com/manual/gh_skill_install), which installs the latest release:
+
+```bash
+gh skill install atlet99/github-actions-skill github-actions --agent cursor
+```
+
+Replace `cursor` with your agent, for example `antigravity-cli`, `opencode`, `kiro-cli` or `roo`. Add `--scope user` to install for all projects.
+
+Without GitHub CLI, use `npx skills add atlet99/github-actions-skill@v1.0.0`, or unpack `github-actions.skill` (a ZIP archive) from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) into the directory your agent scans, usually `.agents/skills/`.
+
+## Usage
+
+Ask for what you need, for example:
 
 ```text
 Review .github/workflows for security problems
@@ -32,62 +55,25 @@ Add a CI workflow for this project
 Update all actions to their latest versions and pin them by SHA
 ```
 
-<details>
-<summary>Codex</summary>
-
-```bash
-codex plugin marketplace add atlet99/github-actions-skill
-```
-
-Then install the plugin from the added marketplace.
-
-</details>
-
-<details>
-<summary>GitHub Copilot CLI</summary>
-
-```bash
-copilot plugin marketplace add atlet99/github-actions-skill
-copilot plugin install github-actions-skill@atlet99
-```
-
-</details>
-
-<details>
-<summary>Gemini CLI</summary>
-
-```bash
-gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0
-```
-
-</details>
-
-<details>
-<summary>Cursor and other agents</summary>
-
-```bash
-npx skills add atlet99/github-actions-skill@v1.0.0
-```
-
-Or download `github-actions.skill` from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) (it is a ZIP archive) and unpack it into the directory your agent scans, for example `.agents/skills/`.
-
-</details>
-
 ## Versions
 
-The marketplace always installs the latest released tag, not the `main` branch. To stay on one version, add the marketplace at its tag:
+Marketplaces install the latest released tag, not the `main` branch. To stay on one version:
 
 | Agent | Command |
 | :--- | :--- |
 | Claude Code | `claude plugin marketplace add atlet99/github-actions-skill@v1.0.0` |
 | Codex | `codex plugin marketplace add atlet99/github-actions-skill --ref v1.0.0` |
 | GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill#v1.0.0` |
+| Any other, with GitHub CLI | add `--pin v1.0.0` to `gh skill install` |
 
-To update in Claude Code:
+To update:
 
-```bash
-claude plugin update github-actions-skill@atlet99
-```
+| Agent | Command |
+| :--- | :--- |
+| Claude Code | `claude plugin update github-actions-skill@atlet99` |
+| Codex | `codex plugin marketplace upgrade atlet99` |
+| GitHub Copilot CLI | `copilot plugin update github-actions-skill` |
+| Any other, with GitHub CLI | `gh skill update github-actions` |
 
 Releases are immutable and signed by GitHub Actions, without long-lived keys. To verify one:
 
@@ -144,13 +130,13 @@ CI runs the same commands. `claude plugin validate . --strict` is worth running 
 
 ### Releasing
 
-Replace the version in these places in one commit; the checks fail if any of them differ:
+Replace the version in these places in one pull request; the checks fail if any of them differ:
 
 - `version` in `SKILL.md`, `.claude-plugin/plugin.json`, `plugin.json` and `gemini-extension.json`
-- `ref` in `.claude-plugin/marketplace.json`
+- `ref` in `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`
 - the tags in this README
 
-Once the commit is on `main`, the [Release workflow](.github/workflows/release.yml) runs the checks, signs the package, commits `CHANGELOG.md`, creates the tag and publishes the release. Run `git pull` afterwards to get the changelog commit. A published version cannot be changed: fix mistakes in the next one.
+Once it is merged, the [Release workflow](.github/workflows/release.yml) runs the checks, signs the package, commits `CHANGELOG.md`, creates the tag and publishes the release. Run `git pull` afterwards to get the changelog commit. A published version cannot be changed: fix mistakes in the next one.
 
 [git-cliff](https://git-cliff.org) builds the changelog and the release notes from commit messages, grouped by their `[TYPE]` ([`cliff.toml`](cliff.toml)). To preview the next release:
 
