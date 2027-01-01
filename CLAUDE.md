@@ -35,7 +35,7 @@ Never commit to `main` directly. Every change goes through a branch and a pull r
 5. Wait for CI and fix failures in the same branch. The user merges, by squash: the title becomes the commit and the changelog entry.
 6. After the merge, return to step 1 and delete the local branch.
 
-The only direct commit to `main` is the changelog from the release workflow.
+The only direct commit to `main` is the version and changelog from the release workflow.
 
 ## Architecture
 
@@ -47,7 +47,7 @@ The only direct commit to `main` is the changelog from the release workflow.
 ## Rules that are easy to break
 
 - `name`, `version` and `description` must match in all three plugin manifests, and `metadata.version` in `SKILL.md` must equal that version. So must `ref` in both `marketplace.json` files and every tag in `README.md`.
-- Raising the version on `main` publishes an immutable, signed release through `release.yml`; it cannot be undone or reissued. Do not create tags by hand: an existing tag makes the workflow skip the release.
+- Merging a change under `skills/github-actions/` publishes an immutable, signed release through `release.yml`; it cannot be undone or reissued. The workflow picks the version from the commit types (`FEATURE` and `ADD`: minor, otherwise patch) and writes it everywhere with `.github/scripts/bump_version.py`. Never raise the version in a pull request, except for a major one. Do not create tags by hand.
 - `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. Do not edit it; a new commit type needs a group in `cliff.toml`.
 - A release needs at least two assets: Gemini CLI treats a single one as an extension archive and fails to install.
 - Skill text is in English.
