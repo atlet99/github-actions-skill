@@ -13,7 +13,7 @@ Do not introduce a lockfile without consent: it changes the whole team's process
 ## Lockfile (GA since October 28, 2026: Free, Team, Enterprise Cloud; not GHES)
 
 ```bash
-gh extension install github/gh-actions-lock      # to update: gh extension upgrade gh-actions-lock
+gh extension install github/gh-actions-lock --pin v0.5.1   # to update: reinstall with a newer --pin
 gh actions-lock                                  # all workflows
 gh actions-lock .github/workflows/ci.yml         # one
 gh actions-lock --verify                         # CI: check without changes
@@ -54,13 +54,16 @@ A lockfile protects against substitution but does not prove that the code itself
 
 Use the first method that is available. All of them go from the tag to the commit in the action's own repository.
 
-**1. Bundled script** (needs `python3` and `git`, no token). Finds the newest stable version and prints a ready `uses:` value:
+**1. Bundled script** (needs `python3` and `git`; a token is optional). Finds the newest safe version and prints a ready `uses:` value. It skips versions with a known advisory, and releases younger than 7 days while an older safe one exists:
 
 ```bash
 python3 scripts/resolve_action.py actions/checkout            # newest version
 python3 scripts/resolve_action.py actions/checkout@v7         # newest within v7
 python3 scripts/resolve_action.py actions/checkout@v7.0.1     # this exact version
+python3 scripts/resolve_action.py --verify .github            # check the pins already in the files
 ```
+
+Exit code 0 means safe, 1 unsafe or wrong, 2 not checked. Read the reasons on stderr. On 2, tell the user that advisories were not checked; if the API rate limit is the cause, suggest setting `GH_TOKEN`. Methods 2 and 3 check neither advisories nor age.
 
 **2. `gh`** (needs authentication, works for private repositories):
 
@@ -89,7 +92,7 @@ What goes wrong:
 - **Error output taken for a SHA.** On an HTTP error `gh api --jq` prints the JSON error to stdout. Check the exit code and that the value is 40 hexadecimal characters.
 - **Checking only that a SHA exists.** GitHub also serves commits from forks through the parent repository, so `commits/SHA` succeeding proves nothing. Always resolve the tag and compare.
 
-To verify an existing pin, resolve the exact version from its comment and compare the SHAs. If they differ, the comment is wrong or the tag was moved: do not replace the SHA silently, tell the user.
+To verify existing pins, run the script with `--verify`, or resolve the exact version from the comment and compare the SHAs. If they differ, the SHA or the comment is wrong, or the tag was moved: do not replace the SHA silently, tell the user.
 
 If no method works (no network, private repository), do not invent a SHA: leave the line unchanged and say so.
 

@@ -50,7 +50,13 @@ jobs:
         if: ${{ !cancelled() }}
         run: python tests/validate.py
 
-      - name: Test the security check
+      - name: Verify pinned actions
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python skills/github-actions/scripts/resolve_action.py --verify .github skills
+
+      - name: Run unit tests
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tests
 

@@ -41,8 +41,11 @@ AUTOLOADED = (
     "hooks", "commands", "agents", "monitors", "themes", "output-styles", "workflows", "bin",
     ".mcp.json", ".lsp.json", "settings.json", "SKILL.md", "GEMINI.md",
 )  # fmt: skip
-URL_HOSTS = {"github.com", "docs.github.com", "github.blog"}
-PYTHON_IMPORTS = {"os", "re", "subprocess", "sys"}
+URL_HOSTS = {"github.com", "api.github.com", "docs.github.com", "github.blog"}
+PYTHON_IMPORTS = {
+    "datetime", "functools", "json", "os", "re", "subprocess", "sys",
+    "urllib.error", "urllib.parse", "urllib.request",
+}  # fmt: skip
 PYTHON_BANNED_CALLS = {"eval", "exec", "compile", "__import__", "getattr", "system", "popen"}
 
 PATTERNS = {

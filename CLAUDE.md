@@ -18,6 +18,7 @@ python3 -m venv .venv
 .venv/bin/python tests/test_security_check.py ScanText.test_bad_lines   # a single test
 .venv/bin/ruff check . && .venv/bin/ruff format --check .
 .venv/bin/shellcheck skills/github-actions/scripts/*.sh
+python3 skills/github-actions/scripts/resolve_action.py --verify .github skills   # needs network
 .venv/bin/zizmor .github                                # add --offline without network access
 claude plugin validate . --strict                       # before a release; not in CI
 ```
@@ -56,7 +57,7 @@ The only direct commit to `main` is the version and changelog from the release w
 - A line that warns against something dangerous (such as `curl | bash`) trips the scanner. Its exact text is listed in `REVIEWED`, so editing that line means updating the entry too.
 - Every new entry in `PATTERNS` needs a case in `ScanText.test_bad_lines`; the test fails otherwise.
 - Every template must be mentioned in `SKILL.md`, and external actions must be pinned as `@<40-character SHA> # vX.Y.Z`. Get the value from `python3 skills/github-actions/scripts/resolve_action.py owner/repo`, never from memory.
-- Action versions also appear in `references/platform-2026.md` (a dated snapshot), `references/updating.md` and the templates. Dependabot covers only `.github/` and `requirements.txt`, so update these by hand.
+- Action versions also appear in `references/platform-2026.md` (a dated snapshot), `references/updating.md` and the templates. Dependabot covers only `.github/` and `requirements.txt`, so update these by hand. Tool versions in the install hints of `check.sh` too.
 - `SECURITY.md` describes what the scripts run, which hosts they contact and what CI checks. Update it when any of that changes.
 - `*.skill` is a packed archive, ignored by git and not the source.
 

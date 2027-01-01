@@ -21,7 +21,7 @@ GitHub Actions changed a lot in 2026, so what you remember about versions and sy
    - whether it is on github.com or GitHub Enterprise Server (GHES has no `$/`, lockfile or immutable OIDC subject);
    - which conventions the project already follows. Keep to them unless they weaken security.
 2. **Write by the rules below.** Open the relevant file in `references/` for details.
-3. **Look up versions live:** `python3 scripts/resolve_action.py actions/checkout actions/setup-node`. If the script cannot run, or you need to verify an existing pin, use `gh` or `git` as described in `references/updating.md`, "Resolving a tag to a SHA". Never fill in a tag or SHA from memory: they go stale, and an invented SHA breaks the run.
+3. **Look up versions live:** `python3 scripts/resolve_action.py actions/checkout actions/setup-node`. It skips versions with known advisories and very recent releases; if it refuses a version, do not pin that version another way. Check existing pins with `--verify .github`. If the script cannot run, use `gh` or `git` as described in `references/updating.md`, "Resolving a tag to a SHA". Never fill in a tag or SHA from memory: they go stale, and an invented SHA breaks the run.
 4. **Check:** `bash scripts/check.sh /path/to/repository`. Fix the findings and run it again; after three failed attempts, stop and show the remaining errors.
 5. **Report:** what changed, what was checked, and what the user has to enable in GitHub settings themselves.
 
