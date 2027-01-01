@@ -23,7 +23,7 @@ jobs:
     permissions:
       contents: read
       id-token: write # sign the provenance attestation
-      attestations: write # store the attestation
+      attestations: write # store the attestation; private repositories need Enterprise Cloud
     timeout-minutes: 15
     steps:
       - name: Check out repository

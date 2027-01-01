@@ -1,4 +1,4 @@
-# Platform: changes and version snapshot as of 2027-01-01
+# Platform: changes and version snapshot as of 2027-01-02
 
 If more than a month has passed since this date, or something does not behave as described, check https://github.blog/changelog/label/actions/ and the documentation.
 
@@ -7,21 +7,24 @@ If more than a month has passed since this date, or something does not behave as
 | When | Change |
 |---|---|
 | Jan | `case` expression function |
+| Feb | `archive: false` in `upload-artifact` v7 uploads a file without zipping; downloading needs `download-artifact` v8 |
 | Mar | `timezone` for `schedule`; `environment.deployment: false` |
-| Apr | at most 50 re-runs of a workflow run |
+| Apr | at most 50 re-runs of a workflow run; `entrypoint` and `command` for service containers |
 | May | `concurrency.queue: max` |
-| Jun | `parallel`/`background` steps; read-only cache for untrusted triggers; checkout protection in `pull_request_target`; execution policies (actors/events) |
-| Jul | `$/` for referencing your own repository; new OIDC `sub` for new repositories |
-| Sep | `cache-mode`; Node 20 removed; workflow execution protections GA; `vulnerability-alerts` permission; `job.workflow_ref`, `job.workflow_sha` and others |
-| Oct | dependency lockfile GA; `ubuntu-latest` began moving to 26.04; macOS 14 being retired |
+| Jun | `parallel`/`background` steps; read-only cache for untrusted triggers; checkout protection in `pull_request_target`; execution policies (actors/events); PRs opened with `GITHUB_TOKEN` can run workflows after approval; `windows-latest` began moving to VS2026 and `macos-latest` to macOS 26 |
+| Jul | `$/` for referencing your own repository; new OIDC `sub` for new repositories; suspicious workflows in public repositories wait for approval |
+| Sep | `cache-mode`; Node 20 removed; workflow execution protections GA; `vulnerability-alerts` permission; `job.workflow_ref`, `job.workflow_sha` and others; minimum version of self-hosted runners enforced (Enterprise Cloud) |
+| Oct | dependency lockfile GA; `ubuntu-latest` began moving to 26.04; new long format of installation tokens rolled out; the retention setting now also covers runs, checks and statuses |
+| Nov | macOS 14 image retired (November 2) |
 | Nov–Dec | end of ARM32 support on Linux/Windows (by December 8) |
-| Dec | `pull_request_target` blocked by default in public repositories; secret scanning of logs; OIDC federation for GitHub Apps (preview) |
+| Dec | `pull_request_target` blocked by default in public repositories; secret scanning of logs (paid plans); OIDC federation for GitHub Apps (preview) |
+| Feb 2027 | planned: npm ends direct publishing with tokens that bypass 2FA (February 28) |
 
 ## Runner labels
 
 - `ubuntu-latest` → 26.04 (moved October 19 – November 19, 2026). If you need the previous system, use `ubuntu-24.04`.
-- `ubuntu-26.04`, `ubuntu-26.04-arm`, `ubuntu-slim` (1 vCPU, light tasks).
-- `windows-latest` / `windows-2025` (image with VS2026).
+- `ubuntu-26.04`, `ubuntu-26.04-arm`, `ubuntu-slim` (1 vCPU, light tasks, jobs are limited to 15 minutes).
+- `windows-latest` / `windows-2025` (image with VS2026). For VS2022 use `windows-2022`.
 - `macos-latest` = `macos-26`; Intel: `macos-26-intel`.
 
 Where reproducibility matters (releases, binary builds), specify an exact version rather than `-latest`.

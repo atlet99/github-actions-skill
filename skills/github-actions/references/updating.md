@@ -21,7 +21,7 @@ gh actions-lock --verify-local                   # pre-commit: coverage only, of
 ```
 
 - Creates `.github/workflows/actions.lock` (ref, SHA, owner and repository IDs). Do not edit it by hand.
-- Rewrites `uses` to the exact version (`@v3` → `@v3.1.0`). Review the whole diff.
+- May rewrite a partial ref in `uses` to the exact tag (`@v3` → `@v3.1.0`); `--no-narrow` keeps it as written. Review the whole diff.
 - Onboarded files do not need SHAs in the workflows themselves.
 - **Does not cover reusable workflows** (`jobs.<id>.uses`): pin those by SHA. Their dependencies are covered by the lockfile of their own repository.
 - The tool does not pin local `uses: ./…`. If such an action itself uses other actions, it reports `local-action` and writes nothing; `gh actions-lock --migrate-local-actions` converts the reference to `$/`.
@@ -33,9 +33,9 @@ Responding to warnings:
 | Message | Meaning | Action |
 |---|---|---|
 | `ref-moved` on `main`/`v3` | the branch or major tag moved forward | check the history, then `--relock` |
-| an exact tag `vX.Y.Z` moved | suspicious | investigate, and only then `--relock` |
-| history was rewritten | possible compromise | investigate; `--accept-moved` only by hand |
-| `owner_id`/`repo_id` changed | a different repository under the same name | do not merge |
+| error: an exact tag `vX.Y.Z` moved | suspicious | investigate, and only then `--relock` |
+| error: history was rewritten | possible compromise | investigate; `--accept-moved` only by hand |
+| `owner_id`/`repo_id` changed in the lockfile diff | a different repository under the same name | do not merge |
 
 A lockfile protects against substitution but does not prove that the code itself is safe.
 
@@ -103,7 +103,7 @@ Template: `assets/templates/dependabot.yml`.
 - Since 2026 there is a **default 3-day cooldown** for version updates (it does not apply to security updates). This skill recommends 7 days: malicious releases are usually discovered by then.
 - For `github-actions`, only `default-days` is supported, not `semver-*-days`.
 - `directory: "/"` covers `.github/workflows` and the root `action.yml`; add composite actions in subdirectories through `directories`.
-- Does not update `docker://` and local `./` references.
+- Updates reusable workflow references too. Does not update `docker://` and local `./` references.
 - Runs triggered by Dependabot get a read-only token and only Dependabot secrets.
 - Do not set up auto-merge of action updates without review.
 

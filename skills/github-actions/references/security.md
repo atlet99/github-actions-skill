@@ -22,9 +22,11 @@ jobs:
       contents: read
 ```
 
-If at least one scope is specified, all unspecified ones become `none`. Do not use `write-all`. Common scopes: `contents`, `pull-requests`, `issues`, `packages`, `id-token`, `attestations`, `artifact-metadata`, `security-events`, `deployments`, `vulnerability-alerts` (read only).
+If at least one scope is specified, all unspecified ones become `none`. Do not use `write-all`. Common scopes: `contents`, `pull-requests`, `issues`, `packages`, `id-token`, `attestations`, `artifact-metadata`, `security-events`, `deployments`, `code-quality`, `copilot-requests`, `vulnerability-alerts` (read only).
 
-For access to other repositories, use a GitHub App token (`actions/create-github-app-token`) with minimal permissions, not a personal PAT. December 2026: federation for GitHub Apps entered public preview, letting an app authenticate through OIDC without a private key.
+For access to other repositories, use a GitHub App token (`actions/create-github-app-token`) with minimal permissions, not a personal PAT. Public preview since December 2026: `create-github-app-token` v3.5.0+ works without a private key (`client-id` plus `id-token: write`). It needs a federation policy in the app, and only works for private apps of an organization and workflows in that organization.
+
+Treat tokens as opaque strings. Since October 2026 new GitHub App installation tokens are about 520 characters long (`ghs_APPID_JWT`), and `GITHUB_TOKEN` was part of the same rollout, so checks for 40 characters or `ghs_[A-Za-z0-9]{36}` and short database columns break.
 
 ## 2. Script injection
 
@@ -46,16 +48,18 @@ The same goes for `actions/github-script`: read `process.env.TITLE` or `context.
 
 Both run with the token and secrets of the base repository.
 
-- **Since December 2, 2026** `pull_request_target` is blocked by default in all public repositories (Free, Team, Enterprise Cloud) until an Actions policy explicitly allows the event (workflow execution protections). Private and internal repositories are not affected. If a workflow "stopped running", look at Policy insights.
-- `actions/checkout` v7 (and the updated major tags of older versions, except v1) refuses to check out fork PR code in these events. The bypass is `allow-unsafe-pr-checkout: true`. The protection does not cover `git fetch`, `gh pr checkout` or downloaded artifacts.
+- **Since December 2, 2026** `pull_request_target` is blocked by default in all public repositories (Free, Team, Enterprise Cloud) until an Actions event policy explicitly allows it (Settings → Actions → Policies). Allow it only for the specific workflow file. Private and internal repositories are not affected. If a workflow "stopped running", look at Policy insights.
+- `actions/checkout` v7 (and the updated major tags of older versions, except v1) refuses to check out fork PR code in `pull_request_target`, and in `workflow_run` started by a `pull_request*` event. The bypass is `allow-unsafe-pr-checkout: true`. The protection does not cover `git fetch`, `gh pr checkout`, downloaded artifacts or other events such as `issue_comment`.
 - Older checkout versions pinned to a SHA or an exact version did not receive the protection; update them.
 
 Order of preference:
-1. Is `pull_request` enough? Use it (read-only token, no secrets).
-2. Need to comment on a PR or add a label without running code: `pull_request_target`, narrow permissions, no checkout of the PR code.
+1. Is `pull_request` enough? Use it. Runs from forks and Dependabot get a read-only token and no Actions secrets (Dependabot has its own secrets). PRs from branches of the same repository do get secrets and the permissions you set.
+2. Need to comment on a PR or add a label without running code: `workflow_run` after the CI workflow, or `pull_request_target` if a policy allows it. Either way: narrow permissions, API calls only, no checkout of the PR code. For forks `workflow_run.pull_requests` can be empty; find the PR by `head_sha`.
 3. Need to run PR code and then do something privileged: two stages. `pull_request` builds and uploads an artifact, `workflow_run` reads it **as data** (check the format, do not execute it, verify the PR number).
 
 It is dangerous even without an obvious build: `npm install`, `make`, and linter and test configs all execute code from the PR. The same applies to `issue_comment` ("/deploy" from anyone): check the author and use a specific SHA.
+
+A run can also wait for approval by someone with write access: GitHub holds suspicious workflows in public repositories automatically, and PRs opened with `GITHUB_TOKEN` need approval before their workflows run.
 
 ## 4. Secrets
 
@@ -64,7 +68,7 @@ It is dangerous even without an obvious build: `npm install`, `make`, and linter
 - Pass a secret in the `env` of the specific step, not of the whole job or workflow. Do not pass it as a command-line argument.
 - Keep deployment secrets in an environment with required reviewers and branch restrictions.
 - If a secret reached a log, delete the log **and** rotate the secret.
-- Secret scanning of Actions logs is available (GA, December 2026) when the feature is enabled; old logs are not scanned.
+- Secret scanning of Actions logs (GA, December 2026) is off by default and needs GitHub Enterprise Cloud with Secret Protection or Advanced Security; the free scanning of public repositories does not include it. Old logs are not scanned.
 - `toJSON(secrets)`: never.
 
 ## 5. OIDC
@@ -88,7 +92,7 @@ Older repositories keep the previous format until they enable the new one. Befor
 
 ## 6. Cache
 
-Untrusted triggers get read-only access to the default branch cache by default (since June 2026). Since September 2026 access is set explicitly with `cache-mode` at workflow or job level:
+Untrusted triggers (`pull_request_target`, `issue_comment`, `workflow_run` and others) get read-only access to the default branch cache by default (since June 2026). Since September 2026 access is set explicitly with `cache-mode` at workflow or job level:
 
 | Value | Restore | Save |
 |---|---|---|
@@ -98,7 +102,7 @@ Untrusted triggers get read-only access to the default branch cache by default (
 | `none` | no | no |
 
 - `write`/`write-only` on an untrusted trigger removes the protection against cache poisoning; do not do it.
-- Releases and deployments: `cache-mode: none`. For `setup-node`, also `package-manager-cache: false`: it enables the cache by itself if `package.json` has `packageManager` set to npm.
+- Releases and deployments: `cache-mode: none`. For `setup-node`, also `package-manager-cache: false`: it enables the cache by itself if `packageManager` or `devEngines.packageManager` in `package.json` is npm.
 - When calling a reusable workflow from an untrusted trigger, set `cache-mode: read` on the calling job: otherwise the called workflow can request `write` itself.
 - Do not put secrets in the cache.
 
@@ -116,19 +120,19 @@ permissions:
   id-token: write
   attestations: write
 steps:
-  - uses: actions/attest@<SHA> # v4
+  - uses: actions/attest@<40-character SHA> # vX.Y.Z
     with:
       subject-path: dist/app.tar.gz
 ```
 
-Verification by the consumer: `gh attestation verify dist/app.tar.gz --repo OWNER/REPO`. An attestation proves origin, not safety. Private repositories need GitHub Enterprise Cloud.
+Verification by the consumer: `gh attestation verify dist/app.tar.gz --repo OWNER/REPO`. An attestation proves origin, not safety. Private and internal repositories need GitHub Enterprise Cloud. `actions/attest-build-provenance` is now only a wrapper: use `actions/attest`. Add `artifact-metadata: write` only together with `push-to-registry: true`.
 
 ## 8. Self-hosted runners
 
 - Do not use them in public repositories: any fork PR can compromise the machine.
 - Only ephemeral / JIT (one job, one clean machine), runner groups, no access to the internal network or cloud metadata.
 - Node 24 does not work on macOS 13.4 and below or on ARM32.
-- GitHub is introducing a minimum runner version; keep auto-update on.
+- Keep auto-update on. Since September 29, 2026 GitHub Enterprise Cloud enforces minimum versions: below 2.329.0 a runner cannot register, and a higher minimum applies to running jobs. Check a version with `GET /repos/OWNER/REPO/actions/runners/deprecations/VERSION`.
 
 ## 9. Settings a human enables
 
