@@ -9,6 +9,7 @@ Usage:
 Only stable vX.Y.Z tags are considered. A tag is not always a published
 release: check the release notes before upgrading.
 """
+
 import os
 import re
 import subprocess
@@ -38,7 +39,7 @@ def list_tags(repo):
     tags = {}
     for line in result.stdout.splitlines():
         sha, ref = line.split("\t", 1)
-        name = ref[len("refs/tags/"):]
+        name = ref[len("refs/tags/") :]
         if name.endswith("^{}"):  # annotated tag: this is the commit SHA
             tags[name[:-3]] = sha
         else:
