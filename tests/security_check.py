@@ -15,6 +15,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_DIR = ROOT / "skills/github-actions"
+MANIFEST = ".claude-plugin/plugin.json"
+REPOSITORY_URL = "https://github.com/atlet99/github-actions-skill.git"
 
 # Anything new here widens what the skill can do, so it has to be added on purpose.
 SKILL_SUFFIXES = {".md", ".py", ".sh", ".yml"}
@@ -144,16 +146,19 @@ def scan_frontmatter(text):
 def check_plugin(root):
     """No component may be added to the plugin besides the skill itself."""
     findings = [(path, 0, "autoloaded", path) for path in AUTOLOADED if (root / path).exists()]
-    for path in (".claude-plugin/plugin.json", "plugin.json", "gemini-extension.json"):
+    for path in (MANIFEST, "plugin.json", "gemini-extension.json"):
         manifest = json.loads((root / path).read_text(encoding="utf-8"))
         findings += [(path, 0, "manifest-key", k) for k in manifest.keys() - MANIFEST_KEYS]
 
     path = ".claude-plugin/marketplace.json"
     market = json.loads((root / path).read_text(encoding="utf-8"))
     findings += [(path, 0, "manifest-key", k) for k in market.keys() - MARKETPLACE_KEYS]
+    # Users must get the released tag of this repository, never a branch or another source.
+    version = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["version"]
+    source = {"source": "url", "url": REPOSITORY_URL, "ref": f"v{version}"}
     for entry in market["plugins"]:
         findings += [(path, 0, "manifest-key", k) for k in entry.keys() - MARKETPLACE_ENTRY_KEYS]
-        if entry["source"] != "./":
+        if entry["source"] != source:
             findings.append((path, 0, "plugin-source", str(entry["source"])))
 
     skills = sorted(p.name for p in (root / "skills").iterdir() if p.name != ".DS_Store")

@@ -8,7 +8,11 @@
   "plugins": [
     {
       "name": "github-actions-skill",
-      "source": "./",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/atlet99/github-actions-skill.git",
+        "ref": "v1.0.0"
+      },
       "description": "Agent skill for writing, reviewing, securing and updating GitHub Actions workflows and custom actions.",
       "category": "development",
       "tags": ["github-actions", "ci-cd", "devops", "security"]

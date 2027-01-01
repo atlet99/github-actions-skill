@@ -19,7 +19,13 @@ def check_manifests():
 
     market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
     assert [p["name"] for p in market["plugins"]] == [loaded[0]["name"]], "marketplace entry name"
-    return loaded[0]["version"]
+
+    version = loaded[0]["version"]
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version), "version must be X.Y.Z"
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    tags = set(re.findall(r"\bv\d+\.\d+\.\d+\b", readme))
+    assert tags == {f"v{version}"}, f"README.md must use tag v{version}, found {tags}"
+    return version
 
 
 def check_skill(version):
