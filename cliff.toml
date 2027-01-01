@@ -36,6 +36,8 @@ sort_commits = "oldest"
 commit_preprocessors = [
   # The one commit made before the [TYPE] format was adopted
   { pattern = "^feat: ", replace = "[FEATURE] - " },
+  # Squash merges add the pull request number after the semicolon
+  { pattern = "^([^\\n]*?);? \\(#([0-9]+)\\)", replace = "$1 ([#$2](https://github.com/atlet99/github-actions-skill/pull/$2))" },
 ]
 commit_parsers = [
   { message = "^Initial commit|^Merge ", skip = true },
