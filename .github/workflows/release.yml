@@ -1,0 +1,149 @@
+name: Release
+
+# Publishes vX.Y.Z when a commit on main raises the version in the manifests.
+on:
+  push:
+    branches: [main]
+    paths: ['.claude-plugin/**']
+  workflow_dispatch: # retry after a failed run
+
+permissions: {}
+
+cache-mode: none
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    name: Validate
+    permissions:
+      contents: read
+    uses: $/.github/workflows/validate.yml
+
+  prepare:
+    name: Build package and changelog
+    needs: validate
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      needed: ${{ steps.plan.outputs.needed }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the changelog needs all commits and tags
+
+      - name: Decide whether to release
+        id: plan
+        run: |
+          tag="v$(jq -er .version .claude-plugin/plugin.json)"
+          if git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
+            echo "$tag already exists, nothing to release" >> "$GITHUB_STEP_SUMMARY"
+            needed=false
+          else
+            needed=true
+          fi
+          { echo "tag=$tag"; echo "needed=$needed"; } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        if: ${{ steps.plan.outputs.needed == 'true' }}
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      - name: Generate changelog
+        if: ${{ steps.plan.outputs.needed == 'true' }}
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt
+          mkdir -p release/assets
+          .venv/bin/git-cliff --tag "$TAG" --output release/CHANGELOG.md
+          .venv/bin/git-cliff --tag "$TAG" --unreleased --strip header | sed '/^## \[/d' > release/notes.md
+          grep -qF "/releases/tag/$TAG)" release/CHANGELOG.md
+          grep -q '^- ' release/notes.md
+
+      # Keep both files: Gemini CLI takes a single release asset for an extension
+      # archive and fails; with two it installs from the tag's source archive.
+      - name: Package skill
+        if: ${{ steps.plan.outputs.needed == 'true' }}
+        run: |
+          git archive --format=zip --output=release/assets/github-actions.skill HEAD:skills github-actions
+          cd release/assets
+          sha256sum github-actions.skill > SHA256SUMS
+
+      - name: Upload release files
+        if: ${{ steps.plan.outputs.needed == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Sign and publish
+    needs: prepare
+    if: ${{ needs.prepare.outputs.needed == 'true' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # commit the changelog, create the tag and the release
+      id-token: write # keyless signing certificate from Sigstore
+      attestations: write # store the signed attestation
+      artifact-metadata: write # store the artifact record
+    timeout-minutes: 10
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+
+      - name: Sign package
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: release/assets/*
+
+      # Through the API, GitHub signs the commit itself; main requires signed commits.
+      # expectedHeadOid makes this fail if main has moved since the run started.
+      - name: Commit changelog
+        id: changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # shellcheck disable=SC2016 # GraphQL and jq variables, not shell ones
+          sha="$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg head "$GITHUB_SHA" \
+            --rawfile text release/CHANGELOG.md '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: { input: {
+                branch: { repositoryNameWithOwner: $repo, branchName: "main" },
+                expectedHeadOid: $head,
+                message: { headline: "[UPD] - bump CHANGELOG;" },
+                fileChanges: { additions: [{ path: "CHANGELOG.md", contents: ($text | @base64) }] }
+              } }
+            }' | gh api graphql --input - --jq .data.createCommitOnBranch.commit.oid)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          SHA: ${{ steps.changelog.outputs.sha }}
+        run: |
+          gh release create "$TAG" release/assets/* \
+            --target "$SHA" --title "$TAG" --notes-file release/notes.md
+          echo "Released $TAG" >> "$GITHUB_STEP_SUMMARY"
