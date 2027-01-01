@@ -102,9 +102,19 @@ Everything is in [`skills/github-actions`](skills/github-actions):
 ## Development
 
 ```bash
-python3 tests/validate.py
-claude plugin validate . --strict
+python3 -m venv .venv
+source .venv/bin/activate
+pip install --require-hashes --only-binary :all: -r requirements.txt
+
+python tests/security_check.py        # skill security
+python tests/validate.py              # specification and manifests
+python -m unittest discover -s tests  # tests of the security check
+ruff check . && ruff format --check .
+shellcheck skills/github-actions/scripts/*.sh
+zizmor .github
 ```
+
+CI runs the same commands. `claude plugin validate . --strict` is worth running before a release.
 
 When releasing, set the same `version` in `SKILL.md`, `.claude-plugin/plugin.json`, `plugin.json` and `gemini-extension.json`; the check fails if they differ. Claude Code users only receive an update when the version changes.
 

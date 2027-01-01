@@ -18,6 +18,21 @@ The skill tells the agent to edit workflow files when you ask for it, and to get
 
 The skill does not request pre-approved tools (`allowed-tools`).
 
+## Automated checks
+
+[`tests/security_check.py`](tests/security_check.py) runs on every push and pull request, and weekly. It fails if the skill contains:
+
+- hidden or control characters, encoded blobs, HTML comments, binary files or symlinks;
+- prompt injection phrases, commands that run when the skill loads, or references to agent memory and settings files;
+- downloads piped to a shell, reverse shells, destructive commands, credential paths or secrets;
+- links to hosts outside a short allowlist, or actions not pinned to a full commit SHA;
+- Python that imports anything outside an allowlist, runs a program other than `git`, or evaluates dynamic code;
+- new plugin components (hooks, MCP servers, commands, agents) or unknown frontmatter and manifest fields.
+
+CI also runs `ruff` with its security rules, `shellcheck`, and `zizmor` on the workflows. The tools are installed from hash-pinned wheels.
+
+These checks catch mistakes and obvious attacks. They do not replace a human review of each change.
+
 ## Installing safely
 
 - Read `SKILL.md`, `references/` and `scripts/` before installing.
