@@ -1,11 +1,13 @@
 # Workflow and action style
 
+Composite actions, nesting and reusable workflows are in `references/reuse.md`.
+
 ## Contents
 1. Files and names
 2. Key order
 3. Steps and scripts
 4. Triggers
-5. Reuse
+5. Readable runs
 6. Recent syntax
 
 ## 1. Files and names
@@ -13,10 +15,11 @@
 These are conventions of this skill, not GitHub requirements. If the project has its own, follow those.
 
 - Workflows: `.github/workflows/`, `.yml` extension, kebab-case name describing the purpose: `ci.yml`, `deploy-production.yml`, `release.yml`. Reusable ones get the `reusable-` prefix. Subdirectories inside `workflows/` are not supported.
-- Your own actions: `.github/actions/<name>/action.yml`.
+- Your own actions: `.github/actions/<name>/action.yml`, the name says what it does: `setup-node-project`. Use `action.yml`, not `action.yaml`.
 - Give every `write` permission and `id-token` a short comment saying why it is needed.
 - `name:` on the workflow, each job and every non-trivial step. Short, starting with a verb: `Build image`.
-- Job and step IDs in kebab-case: `build-image`. Same for outputs and inputs.
+- Job and step IDs in kebab-case: `build-image`. Same for outputs and inputs. An ID starts with a letter or `_`. Give an `id` only to steps whose outputs are used.
+- Quote strings that YAML would read as something else: versions (`'3.10'` becomes 3.1 without quotes), globs starting with `*`, `cron`. Single quotes by default; inside `${{ }}` only single quotes work.
 - Environment variables and secrets in `UPPER_SNAKE_CASE`.
 - Add `run-name:` for manual runs and deployments, so the list shows what went where.
 
@@ -32,12 +35,14 @@ Indent with 2 spaces, with a blank line between jobs and between steps. Declare 
 
 ## 3. Steps and scripts
 
-- Set `shell: bash` explicitly (or `defaults.run.shell: bash`): this turns on `pipefail`. In a composite action, `shell` is required in every `run`.
+- Set `shell: bash` explicitly (or `defaults.run.shell: bash`): this turns on `pipefail`. Without it a failure on the left side of a pipe is hidden.
 - Move long scripts (over ~15 lines) to a file in `scripts/` and call it: they can then be checked with shellcheck and run locally.
 - Outputs: `echo "name=value" >> "$GITHUB_OUTPUT"`. Variables for later steps: `$GITHUB_ENV`. Summary: `$GITHUB_STEP_SUMMARY`. Do not use `::set-output`.
 - Write multiline values with a heredoc delimiter that is unique, and unguessable if the content comes from outside. Do not write unchecked data to `$GITHUB_ENV` or `$GITHUB_PATH`.
 - `continue-on-error: true` only with a comment explaining why failure is acceptable.
 - In `if:`, put the whole condition inside one `${{ }}` or use none. Text outside it, as in `if: ${{ a }} && b`, makes a string, which is always true.
+- An `if` that starts with a negation needs `${{ }}`: YAML reads a leading exclamation mark as a tag. Comparison of strings ignores case. The `secrets` context is not available in `if`; in a job's `if`, `env` is not available either.
+- To choose a value, use `case(condition, value, ..., default)`. The old `a && b || c` returns `c` when `b` is empty or `false`.
 - `if: always()` for reports and cleanup; to skip the step after cancellation, use `if: ${{ !cancelled() }}`.
 
 ## 4. Triggers
@@ -54,24 +59,32 @@ on:
       timezone: 'Asia/Almaty'
 ```
 
-## 5. Reuse
+## 5. Readable runs
 
-| What repeats | Tool |
-|---|---|
-| Several steps within a job | composite action |
-| Whole jobs with their own runners, environments, secrets | reusable workflow |
-| One block within a single file | YAML anchors (in moderation) |
+What a person sees in the pull request and the log matters as much as the YAML.
 
-Reusable workflow limits on github.com: 10 nesting levels, 50 unique calls from one file. Workflow-level `env` is not passed between caller and called workflow; use `inputs`, `outputs` and `vars`. Permissions can only be narrowed along the chain.
+- Job names are what required checks match. Keep them stable, unique across workflows and short: `Test (Node 24)`. Renaming a job breaks the branch rule.
+- Without `name`, a `run` step shows its command, which is hard to scan. Name the result, not the tool: `Publish package`, not `Run script`.
+- One step does one thing, so that a red step explains the failure by itself.
+- Point to the problem: `echo "::error file=app.js,line=10,title=Lint::message"` shows it in the diff. Also `::warning` and `::notice`.
+- Wrap long output in `::group::Title` and `::endgroup::`. Put results for people into `$GITHUB_STEP_SUMMARY` as Markdown (up to 1 MiB per step).
+- Comments explain why: an unusual flag, a workaround with a link to the issue, a permission. Do not retell the step name.
 
-Referencing an action from **your own** repository:
+**One required check for many jobs.** A matrix or optional jobs are easier to require through a final job:
 
 ```yaml
-- uses: $/.github/actions/setup     # recommended: same repository and commit, no checkout needed, no @ref
-- uses: ./.github/actions/setup     # whatever is in the runner's working directory; special cases only
+all-green:
+  name: All checks passed
+  needs: [lint, test]
+  if: ${{ always() }}         # without it, a failed job skips this one, and skipped counts as success
+  runs-on: ubuntu-slim
+  permissions: {}
+  timeout-minutes: 5
+  steps:
+    - name: Check results
+      if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+      run: exit 1
 ```
-
-After checking out someone else's code, `./` runs someone else's action. `$/` is not available on GHES and needs runner 2.336.0 or newer on self-hosted machines.
 
 ## 6. Recent syntax
 

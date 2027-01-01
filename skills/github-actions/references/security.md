@@ -26,7 +26,7 @@ If at least one scope is specified, all unspecified ones become `none`. Do not u
 
 For access to other repositories, use a GitHub App token (`actions/create-github-app-token`) with minimal permissions, not a personal PAT. Public preview since December 2026: `create-github-app-token` v3.5.0+ works without a private key (`client-id` plus `id-token: write`). It needs a federation policy in the app, and only works for private apps of an organization and workflows in that organization.
 
-Treat tokens as opaque strings. Since 2026 all new GitHub App installation tokens, including `GITHUB_TOKEN`, have the format `ghs_APPID_JWT` and are about 520 characters long, so checks for 40 characters or `ghs_[A-Za-z0-9]{36}` and short database columns break.
+Treat tokens as opaque strings. Since 2026 all new GitHub App installation tokens, including `GITHUB_TOKEN`, have the format `ghs_APPID_JWT` and are about 520 characters long, so checks for 40 characters or `ghs_[A-Za-z0-9]{36}` and short database columns break. GitHub's pattern for both formats is `ghs_[A-Za-z0-9\.\-_]{36,}`. GHES still issues 40-character tokens.
 
 ## 2. Script injection
 
