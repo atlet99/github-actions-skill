@@ -1,7 +1,7 @@
 {
-  "name": "atlet99",
+  "name": "github-actions-skill",
   "interface": {
-    "displayName": "atlet99"
+    "displayName": "GitHub Actions Skill"
   },
   "plugins": [
     {

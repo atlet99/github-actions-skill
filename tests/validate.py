@@ -20,7 +20,7 @@ def check_manifests():
 
     for path in MARKETPLACES:
         market = json.loads((ROOT / path).read_text(encoding="utf-8"))
-        assert market["name"] == "atlet99", f"{path}: README.md installs from marketplace atlet99"
+        assert market["name"] == loaded[0]["name"], f"{path}: marketplace name must match"
         assert [p["name"] for p in market["plugins"]] == [loaded[0]["name"]], f"{path}: entry name"
 
     version = loaded[0]["version"]

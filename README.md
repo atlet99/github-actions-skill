@@ -23,13 +23,13 @@ Claude Code:
 
 ```bash
 claude plugin marketplace add atlet99/github-actions-skill
-claude plugin install github-actions-skill@atlet99
+claude plugin install github-actions-skill@github-actions-skill
 ```
 
 | Agent | How to install |
 | :--- | :--- |
 | Codex | `codex plugin marketplace add atlet99/github-actions-skill`, then install the plugin from that marketplace in the app |
-| GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill`, then `copilot plugin install github-actions-skill@atlet99` |
+| GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill`, then `copilot plugin install github-actions-skill@github-actions-skill` |
 | VS Code | Run **Chat: Manage Plugin Marketplaces** from the Command Palette, add `atlet99/github-actions-skill`, then install the plugin |
 | Gemini CLI | `gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0` |
 
@@ -70,8 +70,8 @@ To update:
 
 | Agent | Command |
 | :--- | :--- |
-| Claude Code | `claude plugin update github-actions-skill@atlet99` |
-| Codex | `codex plugin marketplace upgrade atlet99` |
+| Claude Code | `claude plugin update github-actions-skill@github-actions-skill` |
+| Codex | `codex plugin marketplace upgrade github-actions-skill` |
 | GitHub Copilot CLI | `copilot plugin update github-actions-skill` |
 | Any other, with GitHub CLI | `gh skill update github-actions` |
 
@@ -130,13 +130,13 @@ CI runs the same commands. `claude plugin validate . --strict` is worth running 
 
 ### Releasing
 
-Replace the version in these places in one pull request; the checks fail if any of them differ:
+Merging a change to `skills/github-actions/` into `main` publishes a release; other changes do not. The [Release workflow](.github/workflows/release.yml) then:
 
-- `version` in `SKILL.md`, `.claude-plugin/plugin.json`, `plugin.json` and `gemini-extension.json`
-- `ref` in `.claude-plugin/marketplace.json` and `.agents/plugins/marketplace.json`
-- the tags in this README
+1. picks the version from the commits that touched the skill: `[FEATURE]` or `[ADD]` raises the minor version, anything else the patch version;
+2. writes it to `SKILL.md`, the manifests, both marketplaces and this README, and runs the checks;
+3. signs the package, commits the new version with `CHANGELOG.md`, creates the tag and publishes the release.
 
-Once it is merged, the [Release workflow](.github/workflows/release.yml) runs the checks, signs the package, commits `CHANGELOG.md`, creates the tag and publishes the release. Run `git pull` afterwards to get the changelog commit. A published version cannot be changed: fix mistakes in the next one.
+Do not raise the version in a pull request, except for a major version: set that one by hand in all of these files. A published version cannot be changed: fix mistakes in the next one.
 
 [git-cliff](https://git-cliff.org) builds the changelog and the release notes from commit messages, grouped by their `[TYPE]` ([`cliff.toml`](cliff.toml)). To preview the next release:
 
