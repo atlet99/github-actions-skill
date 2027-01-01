@@ -1,0 +1,85 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A public Agent Skill about GitHub Actions, packaged as a plugin for several coding agents. The product is Markdown instructions in `skills/github-actions/`; the Python in `tests/` only checks it. The repository is both the plugin and its own marketplace (`"source": "./"`), so everything in it is delivered to users.
+
+## Commands
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt
+
+.venv/bin/python tests/security_check.py                # skill security
+.venv/bin/python tests/validate.py                      # specification and manifests
+.venv/bin/python -m unittest discover -s tests          # tests of the security check
+.venv/bin/python tests/test_security_check.py ScanText.test_bad_lines   # a single test
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
+.venv/bin/shellcheck skills/github-actions/scripts/*.sh
+.venv/bin/zizmor .github                                # add --offline without network access
+claude plugin validate . --strict                       # before a release; not in CI
+```
+
+`requirements.txt` is generated. Edit `requirements.in`, then run the `uv pip compile` command in its header.
+
+## Architecture
+
+- `SKILL.md` is the entry point an agent loads in full; it routes to `references/*.md`, which are read on demand. Keep mandatory rules in `SKILL.md` and details in the references, one level deep.
+- Paths inside the skill are relative to the skill directory (`scripts/check.sh`). Do not use `${CLAUDE_SKILL_DIR}`: only Claude Code substitutes it.
+- Manifests: `.claude-plugin/` (Claude Code), root `plugin.json` (Codex, Copilot CLI), `gemini-extension.json` (Gemini CLI). Other agents install through `npx skills`.
+- `tests/security_check.py` works by allowlist: file types, frontmatter and manifest keys, URL hosts and Python imports. A legitimate addition therefore needs a deliberate change there.
+
+## Rules that are easy to break
+
+- `name`, `version` and `description` must match in all three plugin manifests, and `metadata.version` in `SKILL.md` must equal that version. Claude Code users get an update only when the version changes.
+- Skill text is in English.
+- A line that warns against something dangerous (such as `curl | bash`) trips the scanner. Its exact text is listed in `REVIEWED`, so editing that line means updating the entry too.
+- Every new entry in `PATTERNS` needs a case in `ScanText.test_bad_lines`; the test fails otherwise.
+- Every template must be mentioned in `SKILL.md`, and external actions must be pinned as `@<40-character SHA> # vX.Y.Z`. Get the value from `python3 skills/github-actions/scripts/resolve_action.py owner/repo`, never from memory.
+- Action versions also appear in `references/platform-2026.md` (a dated snapshot), `references/updating.md` and the templates. Dependabot covers only `.github/` and `requirements.txt`, so update these by hand.
+- `SECURITY.md` describes what the scripts run, which hosts they contact and what CI checks. Update it when any of that changes.
+- `*.skill` is a packed archive, ignored by git and not the source.
+
+## Commit messages
+
+One line only, with no body, footer or trailers: `[TYPE] - description;`
+
+- English, imperative mood, at most 130 characters including the final `;`. Exactly one space on each side of the hyphen, nothing after the semicolon.
+- Name the real change (feature, module, behavior), not a list of files or a generic word like "changes". Join at most two closely related themes with "and".
+- No scope, quotes, backticks, Markdown or emojis.
+
+| TYPE | Use for |
+| --- | --- |
+| `ADD` | New file, module, config or resource |
+| `UPD` | Change to existing config, data or dependency list |
+| `FIX` | Small correction of wrong behavior |
+| `BUGFIX` | Clear defect with a known cause (race, crash, leak) |
+| `FEATURE` | New user-facing capability |
+| `REFACTOR` | Restructuring without behavior change |
+| `STYLE` | Formatting, naming or import order only |
+| `LINT` | Linter or static analysis configuration and fixes |
+| `RULE` | Validation, policy or business rule |
+| `CI` | Pipelines, workflows, build automation |
+| `INIT` | First commit, project scaffolding |
+| `DOCS` | Documentation only |
+| `TEST` | Tests only; if source changed too, choose by the source |
+
+Choose the type and description from the substantive change, judged by meaning and not by line count. Do not mention noise when anything substantive is present. Noise is: version bumps, generated `requirements.txt`, `CHANGELOG.md`, `README.md`, `.gitignore`, whitespace and formatting.
+
+If everything in the diff is noise:
+
+- version bump, alone or with the changelog or lock file: `[UPD] - bump version to X.Y.Z;`
+- only the lock file: `[UPD] - update lockfile;`
+- only `CHANGELOG.md` or `.gitignore`: `[UPD] - bump CHANGELOG;`, `[UPD] - bump gitignore;`
+- only `README.md`: `[DOCS] - <what changed in readme>;`
+- only generated files: `[UPD] - regenerate <what>;`
+
+Examples:
+
+```text
+[FIX] - fix annotated tag handling in action resolver;
+[RULE] - add security check for hidden characters in skill files;
+[CI] - add weekly zizmor audit of workflows;
+```
