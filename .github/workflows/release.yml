@@ -1,10 +1,10 @@
 name: Release
 
-# Publishes the next version when the skill changes on main.
+# Publishes the next version when the skill or its OpenCode plugin changes on main.
 on:
   push:
     branches: [main]
-    paths: ['skills/github-actions/**']
+    paths: ['skills/github-actions/**', opencode.js, package.json] # the same as in bump_version.py
   workflow_dispatch: # retry after a failed run
 
 permissions: {}

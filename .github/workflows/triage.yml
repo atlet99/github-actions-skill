@@ -53,7 +53,7 @@ jobs:
             add 'area: guidance' '^skills/github-actions/(SKILL\.md|references/)'
             add 'area: scripts' '^skills/github-actions/scripts/'
             add 'area: templates' '^skills/github-actions/assets/'
-            add 'area: installation' '^(\.claude-plugin/|\.agents/|plugin\.json$|gemini-extension\.json$)'
+            add 'area: installation' '^(\.claude-plugin/|\.agents/|plugin\.json$|gemini-extension\.json$|package\.json$|opencode\.js$)'
             add 'area: release' '^(\.github/|tests/|cliff\.toml$|requirements\.)'
 
             args=()

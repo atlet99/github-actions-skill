@@ -53,6 +53,11 @@ class Bump(unittest.TestCase):
         self.assertEqual(bump_version.bump(self.root), "")
         self.assertEqual(self.git("status", "--porcelain"), "")
 
+    def test_plugin_change_is_released(self):
+        self.git("tag", "--no-sign", "v1.2.3")
+        self.change("opencode.js", "[FEATURE] - add plugin;")
+        self.assertEqual(bump_version.bump(self.root), "1.3.0")
+
     def test_skill_change_raises_every_version(self):
         self.git("tag", "--no-sign", "v1.2.3")
         self.change("skills/github-actions/SKILL.md", "[FIX] - wording;")

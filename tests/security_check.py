@@ -36,9 +36,17 @@ MARKETPLACES = {
         {"name", "source", "policy", "category"},
     ),
 }
+# OpenCode installs package.json with npm: no scripts and no dependencies.
+PACKAGE_KEYS = {
+    "name", "version", "description", "private", "license", "repository",
+    "type", "exports", "files",
+}  # fmt: skip
+PLUGIN_IMPORTS = {"node:fs/promises", "node:url"}
+PLUGIN_BANNED = r"\b(import|require|eval|Function|fetch)\s*\(|\bprocess\b|\bglobalThis\b"
 # Files and directories at the plugin root that agents load automatically.
 AUTOLOADED = (
     "hooks", "commands", "agents", "monitors", "themes", "output-styles", "workflows", "bin",
+    "extensions", "prompts",
     ".mcp.json", ".lsp.json", "settings.json", "SKILL.md", "GEMINI.md",
 )  # fmt: skip
 URL_HOSTS = {"github.com", "api.github.com", "docs.github.com", "github.blog"}
@@ -155,12 +163,31 @@ def scan_frontmatter(text):
     return [(1, "frontmatter-key", str(key)) for key in fields.keys() - FRONTMATTER_KEYS]
 
 
+def scan_plugin(text):
+    """The OpenCode plugin runs inside the agent, so it may only read the skill."""
+    findings = scan_text(text)
+    for number, line in enumerate(text.splitlines(), 1):
+        module = re.search(r"\b(?:from|import)\s*[\"']([^\"']+)", line)
+        if module and module[1] not in PLUGIN_IMPORTS:
+            findings.append((number, "plugin-import", module[1]))
+        if banned := re.search(PLUGIN_BANNED, line):
+            findings.append((number, "plugin-call", banned[0]))
+    return findings
+
+
 def check_plugin(root):
     """No component may be added to the plugin besides the skill itself."""
     findings = [(path, 0, "autoloaded", path) for path in AUTOLOADED if (root / path).exists()]
     for path in (MANIFEST, "plugin.json", "gemini-extension.json"):
         manifest = json.loads((root / path).read_text(encoding="utf-8"))
         findings += [(path, 0, "manifest-key", k) for k in manifest.keys() - MANIFEST_KEYS]
+
+    package = json.loads((root / "package.json").read_text(encoding="utf-8"))
+    findings += [("package.json", 0, "manifest-key", k) for k in package.keys() - PACKAGE_KEYS]
+    if package["exports"] != "./opencode.js":
+        findings.append(("package.json", 0, "plugin-source", str(package["exports"])))
+    plugin = (root / "opencode.js").read_text(encoding="utf-8")
+    findings += [("opencode.js", *finding) for finding in scan_plugin(plugin)]
 
     # Users must get the released tag of this repository, never a branch or another source.
     version = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["version"]

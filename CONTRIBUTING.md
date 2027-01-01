@@ -44,7 +44,7 @@ Labels and the assignee are set automatically. The maintainer merges by squash.
 The release notes thank everyone whose commits are in the release, co-authors included. To credit someone you worked with, add a [`Co-authored-by`](https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors) line to the commit.
 
 > [!NOTE]
-> Merging a change to `skills/github-actions/` publishes a release that cannot be undone. Do not raise the version, create tags or edit `CHANGELOG.md` by hand.
+> Merging a change to `skills/github-actions/`, `opencode.js` or `package.json` publishes a release that cannot be undone. Do not raise the version, create tags or edit `CHANGELOG.md` by hand.
 
 ## Facts and links you can trust
 
@@ -100,7 +100,7 @@ Give an agent a real task that your change affects, once with the old text and o
 
 ## Releases
 
-The [release workflow](.github/workflows/release.yml) runs after a merge that changed `skills/github-actions/`:
+The [release workflow](.github/workflows/release.yml) runs after a merge that changed `skills/github-actions/`, `opencode.js` or `package.json`:
 
 1. picks the version: `[FEATURE]` or `[ADD]` raises the minor version, anything else the patch version;
 2. writes it to `SKILL.md`, the manifests, both marketplaces and the README, and runs the checks;

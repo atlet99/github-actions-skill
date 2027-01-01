@@ -12,6 +12,7 @@ The skill is instructions plus two scripts. The scripts do not modify your files
 | --- | --- | --- |
 | `scripts/resolve_action.py` | `git ls-remote --tags`, ignoring the current repository's git config | `github.com` and `api.github.com` (advisories, release dates), or the host in `GITHUB_SERVER_URL`. Sends names and versions of actions. Uses `GH_TOKEN` or `GITHUB_TOKEN` if set, only for `api.github.com` |
 | `scripts/check.sh` | `resolve_action.py --verify`; `actionlint`, `zizmor` and `gh actions-lock --verify`, if installed | As above, plus whatever `zizmor` and `gh` contact, using your existing credentials |
+| [`opencode.js`](opencode.js), only in OpenCode 2 | Reads `SKILL.md` and registers the skill. Runs inside OpenCode, without dependencies or install scripts | None |
 | `SKILL.md`, `references/` | Nothing | Links to GitHub documentation, for reference only |
 
 The skill tells the agent to edit workflow files when you ask for it, and to get your consent before pushing tags, publishing, changing repository settings or widening permissions. These are instructions to a model, not an enforced boundary: keep your agent's own permission prompts and sandbox on.
@@ -27,6 +28,7 @@ The skill does not request pre-approved tools (`allowed-tools`).
 - downloads piped to a shell, reverse shells, destructive commands, credential paths or secrets;
 - links to hosts outside a short allowlist, or actions not pinned to a full commit SHA;
 - Python that imports anything outside an allowlist, runs a program other than `git`, or evaluates dynamic code;
+- an OpenCode plugin that imports anything except two Node.js file modules, uses the network or adds npm scripts or dependencies;
 - new plugin components (hooks, MCP servers, commands, agents) or unknown frontmatter and manifest fields.
 
 CI also verifies every action pinned in the skill and the workflows: the SHA must match its tag, and the version must have no known advisory. The weekly run catches new advisories.
