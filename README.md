@@ -146,6 +146,15 @@ gh attestation verify github-actions.skill --repo atlet99/github-actions-skill -
 
 Found outdated advice? [Open an issue](https://github.com/atlet99/github-actions-skill/issues/new/choose) with a link to the source. To change something yourself, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Star history
+
+<a href="https://star-history.com/#atlet99/github-actions-skill&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=atlet99/github-actions-skill&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=atlet99/github-actions-skill&type=Date" width="600" alt="Chart of GitHub stars over time">
+  </picture>
+</a>
+
 ## License
 
 [MIT](LICENSE) © Abdurakhman Rakhmankulov ([@atlet99](https://github.com/atlet99))
