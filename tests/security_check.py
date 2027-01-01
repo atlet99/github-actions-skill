@@ -25,8 +25,17 @@ MANIFEST_KEYS = {
     "$schema", "name", "displayName", "version", "description", "author",
     "homepage", "repository", "license", "keywords",
 }  # fmt: skip
-MARKETPLACE_KEYS = {"name", "description", "owner", "plugins"}
-MARKETPLACE_ENTRY_KEYS = {"name", "source", "description", "category", "tags"}
+# Path: (top-level keys, plugin entry keys)
+MARKETPLACES = {
+    ".claude-plugin/marketplace.json": (
+        {"name", "description", "owner", "plugins"},
+        {"name", "source", "description", "category", "tags"},
+    ),
+    ".agents/plugins/marketplace.json": (
+        {"name", "interface", "plugins"},
+        {"name", "source", "policy", "category"},
+    ),
+}
 # Files and directories at the plugin root that agents load automatically.
 AUTOLOADED = (
     "hooks", "commands", "agents", "monitors", "themes", "output-styles", "workflows", "bin",
@@ -150,16 +159,16 @@ def check_plugin(root):
         manifest = json.loads((root / path).read_text(encoding="utf-8"))
         findings += [(path, 0, "manifest-key", k) for k in manifest.keys() - MANIFEST_KEYS]
 
-    path = ".claude-plugin/marketplace.json"
-    market = json.loads((root / path).read_text(encoding="utf-8"))
-    findings += [(path, 0, "manifest-key", k) for k in market.keys() - MARKETPLACE_KEYS]
     # Users must get the released tag of this repository, never a branch or another source.
     version = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["version"]
     source = {"source": "url", "url": REPOSITORY_URL, "ref": f"v{version}"}
-    for entry in market["plugins"]:
-        findings += [(path, 0, "manifest-key", k) for k in entry.keys() - MARKETPLACE_ENTRY_KEYS]
-        if entry["source"] != source:
-            findings.append((path, 0, "plugin-source", str(entry["source"])))
+    for path, (market_keys, entry_keys) in MARKETPLACES.items():
+        market = json.loads((root / path).read_text(encoding="utf-8"))
+        findings += [(path, 0, "manifest-key", k) for k in market.keys() - market_keys]
+        for entry in market["plugins"]:
+            findings += [(path, 0, "manifest-key", k) for k in entry.keys() - entry_keys]
+            if entry["source"] != source:
+                findings.append((path, 0, "plugin-source", str(entry["source"])))
 
     skills = sorted(p.name for p in (root / "skills").iterdir() if p.name != ".DS_Store")
     if skills != [SKILL_DIR.name]:

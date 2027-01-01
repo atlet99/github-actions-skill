@@ -1,0 +1,21 @@
+{
+  "name": "github-actions-skill",
+  "interface": {
+    "displayName": "GitHub Actions Skill"
+  },
+  "plugins": [
+    {
+      "name": "github-actions-skill",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/atlet99/github-actions-skill.git",
+        "ref": "v1.0.0"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

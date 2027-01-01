@@ -15,16 +15,39 @@ An [Agent Skill](https://agentskills.io) that helps coding agents write, review,
 - **Live versions:** a script resolves action tags to commit SHAs, so the agent does not guess them
 - **Templates:** CI, OIDC deploy, reusable workflow, composite action, action release, Dependabot
 
-## Quick start
+## Install
 
-In Claude Code:
+### As a plugin
+
+Claude Code:
 
 ```bash
 claude plugin marketplace add atlet99/github-actions-skill
-claude plugin install github-actions-skill@atlet99
+claude plugin install github-actions-skill@github-actions-skill
 ```
 
-Then ask for what you need, for example:
+| Agent | How to install |
+| :--- | :--- |
+| Codex | `codex plugin marketplace add atlet99/github-actions-skill`, then install the plugin from that marketplace in the app |
+| GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill`, then `copilot plugin install github-actions-skill@github-actions-skill` |
+| VS Code | Run **Chat: Manage Plugin Marketplaces** from the Command Palette, add `atlet99/github-actions-skill`, then install the plugin |
+| Gemini CLI | `gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0` |
+
+### As a skill, for any other agent
+
+With [GitHub CLI](https://cli.github.com/manual/gh_skill_install), which installs the latest release:
+
+```bash
+gh skill install atlet99/github-actions-skill github-actions --agent cursor
+```
+
+Replace `cursor` with your agent, for example `antigravity-cli`, `opencode`, `kiro-cli` or `roo`. Add `--scope user` to install for all projects.
+
+Without GitHub CLI, use `npx skills add atlet99/github-actions-skill@v1.0.0`, or unpack `github-actions.skill` (a ZIP archive) from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) into the directory your agent scans, usually `.agents/skills/`.
+
+## Usage
+
+Ask for what you need, for example:
 
 ```text
 Review .github/workflows for security problems
@@ -32,62 +55,47 @@ Add a CI workflow for this project
 Update all actions to their latest versions and pin them by SHA
 ```
 
-<details>
-<summary>Codex</summary>
-
-```bash
-codex plugin marketplace add atlet99/github-actions-skill
-```
-
-Then install the plugin from the added marketplace.
-
-</details>
-
-<details>
-<summary>GitHub Copilot CLI</summary>
-
-```bash
-copilot plugin marketplace add atlet99/github-actions-skill
-copilot plugin install github-actions-skill@atlet99
-```
-
-</details>
-
-<details>
-<summary>Gemini CLI</summary>
-
-```bash
-gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0
-```
-
-</details>
-
-<details>
-<summary>Cursor and other agents</summary>
-
-```bash
-npx skills add atlet99/github-actions-skill@v1.0.0
-```
-
-Or download `github-actions.skill` from the [latest release](https://github.com/atlet99/github-actions-skill/releases/latest) (it is a ZIP archive) and unpack it into the directory your agent scans, for example `.agents/skills/`.
-
-</details>
-
 ## Versions
 
-The marketplace always installs the latest released tag, not the `main` branch. To stay on one version, add the marketplace at its tag:
+Marketplaces install the latest released tag, not the `main` branch. In every release, the tag, the manifests and both marketplace catalogs carry the same version, so a catalog added at a tag always installs that version.
+
+To stay on one version, or to roll back, choose it on the [releases page](https://github.com/atlet99/github-actions-skill/releases), put its tag instead of `v1.0.0` and run:
+
+```bash
+# Claude Code
+claude plugin marketplace remove github-actions-skill
+claude plugin marketplace add atlet99/github-actions-skill@v1.0.0
+claude plugin install github-actions-skill@github-actions-skill
+
+# Codex, then install the plugin again in the app
+codex plugin marketplace remove github-actions-skill
+codex plugin marketplace add atlet99/github-actions-skill --ref v1.0.0
+
+# GitHub Copilot CLI
+copilot plugin marketplace remove github-actions-skill --force
+copilot plugin marketplace add atlet99/github-actions-skill#v1.0.0
+copilot plugin install github-actions-skill@github-actions-skill
+
+# Gemini CLI
+gemini extensions uninstall github-actions-skill
+gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0
+
+# Any other agent, with GitHub CLI
+gh skill install atlet99/github-actions-skill github-actions --agent cursor --pin v1.0.0 --force
+```
+
+On a first install, skip the `remove` and `uninstall` lines: they delete the installed plugin. To return to the latest version, repeat the commands without the tag.
+
+Version 1.0.0 named its marketplace `atlet99`: when rolling back to it, install `github-actions-skill@atlet99`.
+
+To update:
 
 | Agent | Command |
 | :--- | :--- |
-| Claude Code | `claude plugin marketplace add atlet99/github-actions-skill@v1.0.0` |
-| Codex | `codex plugin marketplace add atlet99/github-actions-skill --ref v1.0.0` |
-| GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill#v1.0.0` |
-
-To update in Claude Code:
-
-```bash
-claude plugin update github-actions-skill@atlet99
-```
+| Claude Code | `claude plugin update github-actions-skill@github-actions-skill` |
+| Codex | `codex plugin marketplace upgrade github-actions-skill` |
+| GitHub Copilot CLI | `copilot plugin update github-actions-skill` |
+| Any other, with GitHub CLI | `gh skill update github-actions` |
 
 Releases are immutable and signed by GitHub Actions, without long-lived keys. To verify one:
 
@@ -144,13 +152,13 @@ CI runs the same commands. `claude plugin validate . --strict` is worth running 
 
 ### Releasing
 
-Replace the version in these places in one commit; the checks fail if any of them differ:
+Merging a change to `skills/github-actions/` into `main` publishes a release; other changes do not. The [Release workflow](.github/workflows/release.yml) then:
 
-- `version` in `SKILL.md`, `.claude-plugin/plugin.json`, `plugin.json` and `gemini-extension.json`
-- `ref` in `.claude-plugin/marketplace.json`
-- the tags in this README
+1. picks the version from the commits that touched the skill: `[FEATURE]` or `[ADD]` raises the minor version, anything else the patch version;
+2. writes it to `SKILL.md`, the manifests, both marketplaces and this README, and runs the checks;
+3. signs the package, commits the new version with `CHANGELOG.md`, creates the tag and publishes the release.
 
-Once the commit is on `main`, the [Release workflow](.github/workflows/release.yml) runs the checks, signs the package, commits `CHANGELOG.md`, creates the tag and publishes the release. Run `git pull` afterwards to get the changelog commit. A published version cannot be changed: fix mistakes in the next one.
+Do not raise the version in a pull request, except for a major version: set that one by hand in all of these files. A published version cannot be changed: fix mistakes in the next one.
 
 [git-cliff](https://git-cliff.org) builds the changelog and the release notes from commit messages, grouped by their `[TYPE]` ([`cliff.toml`](cliff.toml)). To preview the next release:
 

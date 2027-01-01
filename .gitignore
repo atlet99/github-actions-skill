@@ -14,7 +14,10 @@ venv/
 .claude/worktrees/
 CLAUDE.local.md
 /.claude/skills/
-/.agents/skills/
+# Only the Codex marketplace; the negations also override a global ignore of .agents/
+!/.agents/
+/.agents/*
+!/.agents/plugins/
 
 # Secrets
 .env

@@ -24,17 +24,32 @@ claude plugin validate . --strict                       # before a release; not 
 
 `requirements.txt` is generated. Edit `requirements.in`, then run the `uv pip compile` command in its header.
 
+## Workflow
+
+Never commit to `main` directly. Every change goes through a branch and a pull request:
+
+1. `git switch main && git pull --ff-only`
+2. `git switch -c <type>/<short-name>`, for example `feature/agent-marketplaces` or `fix/tag-lookup`. One topic per branch.
+3. Make the change, run the checks above, and commit only the files it needs. Every commit must be signed.
+4. Check the signatures: `git log --format='%G? %h %s' origin/main..HEAD` must show `G` on every line. Then `git push -u origin HEAD` and `gh pr create`. Title: commit format. Body: a few bullets on what changed and why, plus anything not verified. No diff retelling, no filler.
+5. Wait for CI and fix failures in the same branch. The user merges, by squash: the title becomes the commit and the changelog entry.
+6. After the merge, return to step 1 and delete the local branch.
+
+Never commit, push or open a pull request without signatures, and never use `--no-gpg-sign` or `commit.gpgsign=false` here. If signing fails, stop and tell the user.
+
+The only direct commit to `main` is the version and changelog from the release workflow.
+
 ## Architecture
 
 - `SKILL.md` is the entry point an agent loads in full; it routes to `references/*.md`, which are read on demand. Keep mandatory rules in `SKILL.md` and details in the references, one level deep.
 - Paths inside the skill are relative to the skill directory (`scripts/check.sh`). Do not use `${CLAUDE_SKILL_DIR}`: only Claude Code substitutes it.
-- Manifests: `.claude-plugin/` (Claude Code), root `plugin.json` (Codex, Copilot CLI), `gemini-extension.json` (Gemini CLI). Other agents install through `npx skills`.
+- Manifests: `.claude-plugin/` (Claude Code; Copilot reads its marketplace too), `.agents/plugins/marketplace.json` (Codex), root `plugin.json` (Codex, Copilot, Antigravity), `gemini-extension.json` (Gemini CLI). Every other agent installs the bare skill with `gh skill install`.
 - `tests/security_check.py` works by allowlist: file types, frontmatter and manifest keys, URL hosts and Python imports. A legitimate addition therefore needs a deliberate change there.
 
 ## Rules that are easy to break
 
-- `name`, `version` and `description` must match in all three plugin manifests, and `metadata.version` in `SKILL.md` must equal that version. So must `ref` in `marketplace.json` and every tag in `README.md`.
-- Raising the version on `main` publishes an immutable, signed release through `release.yml`; it cannot be undone or reissued. Do not create tags by hand: an existing tag makes the workflow skip the release.
+- `name`, `version` and `description` must match in all three plugin manifests, and `metadata.version` in `SKILL.md` must equal that version. So must `ref` in both `marketplace.json` files and every tag in `README.md`.
+- Merging a change under `skills/github-actions/` publishes an immutable, signed release through `release.yml`; it cannot be undone or reissued. The workflow picks the version from the commit types (`FEATURE` and `ADD`: minor, otherwise patch) and writes it everywhere with `.github/scripts/bump_version.py`. Never raise the version in a pull request, except for a major one. Do not create tags by hand.
 - `CHANGELOG.md` is generated from commit messages by git-cliff and committed by the release workflow. Do not edit it; a new commit type needs a group in `cliff.toml`.
 - A release needs at least two assets: Gemini CLI treats a single one as an extension archive and fails to install.
 - Skill text is in English.

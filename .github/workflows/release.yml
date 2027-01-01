@@ -1,10 +1,10 @@
 name: Release
 
-# Publishes vX.Y.Z when a commit on main raises the version in the manifests.
+# Publishes the next version when the skill changes on main.
 on:
   push:
     branches: [main]
-    paths: ['.claude-plugin/**']
+    paths: ['skills/github-actions/**']
   workflow_dispatch: # retry after a failed run
 
 permissions: {}
@@ -47,14 +47,14 @@ jobs:
       - name: Decide whether to release
         id: plan
         run: |
-          tag="v$(jq -er .version .claude-plugin/plugin.json)"
-          if git rev-parse --quiet --verify "refs/tags/$tag" > /dev/null; then
-            echo "$tag already exists, nothing to release" >> "$GITHUB_STEP_SUMMARY"
+          version="$(python3 .github/scripts/bump_version.py)"
+          if [ -z "$version" ]; then
+            echo "The skill has not changed since the last release" >> "$GITHUB_STEP_SUMMARY"
             needed=false
           else
             needed=true
           fi
-          { echo "tag=$tag"; echo "needed=$needed"; } >> "$GITHUB_OUTPUT"
+          { echo "tag=v$version"; echo "needed=$needed"; } >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         if: ${{ steps.plan.outputs.needed == 'true' }}
@@ -62,17 +62,19 @@ jobs:
         with:
           python-version: '3.13'
 
-      - name: Generate changelog
+      - name: Check the new version and generate changelog
         if: ${{ steps.plan.outputs.needed == 'true' }}
         env:
           TAG: ${{ steps.plan.outputs.tag }}
         run: |
           python -m venv .venv
           .venv/bin/python -m pip install --require-hashes --only-binary :all: -r requirements.txt
+          .venv/bin/python tests/security_check.py
+          .venv/bin/python tests/validate.py
           mkdir -p release/assets
-          .venv/bin/git-cliff --tag "$TAG" --output release/CHANGELOG.md
+          .venv/bin/git-cliff --tag "$TAG" --output CHANGELOG.md
           .venv/bin/git-cliff --tag "$TAG" --unreleased --strip header | sed '/^## \[/d' > release/notes.md
-          grep -qF "/releases/tag/$TAG)" release/CHANGELOG.md
+          grep -qF "/releases/tag/$TAG)" CHANGELOG.md
           grep -q '^- ' release/notes.md
 
       # Keep both files: Gemini CLI takes a single release asset for an extension
@@ -80,7 +82,12 @@ jobs:
       - name: Package skill
         if: ${{ steps.plan.outputs.needed == 'true' }}
         run: |
-          git archive --format=zip --output=release/assets/github-actions.skill HEAD:skills github-actions
+          git add --update
+          tree="$(git write-tree)"
+          git archive --format=zip --output=release/assets/github-actions.skill "$tree:skills" github-actions
+          git diff --cached --name-only | while read -r path; do
+            jq -n --arg path "$path" --rawfile text "$path" '{path: $path, contents: ($text | @base64)}'
+          done | jq -s . > release/files.json
           cd release/assets
           sha256sum github-actions.skill > SHA256SUMS
 
@@ -99,7 +106,7 @@ jobs:
     if: ${{ needs.prepare.outputs.needed == 'true' }}
     runs-on: ubuntu-24.04
     permissions:
-      contents: write # commit the changelog, create the tag and the release
+      contents: write # commit the version and changelog, create the tag and the release
       id-token: write # keyless signing certificate from Sigstore
       attestations: write # store the signed attestation
       artifact-metadata: write # store the artifact record
@@ -118,20 +125,21 @@ jobs:
 
       # Through the API, GitHub signs the commit itself; main requires signed commits.
       # expectedHeadOid makes this fail if main has moved since the run started.
-      - name: Commit changelog
-        id: changelog
+      - name: Commit version and changelog
+        id: commit
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           # shellcheck disable=SC2016 # GraphQL and jq variables, not shell ones
           sha="$(jq -n --arg repo "$GITHUB_REPOSITORY" --arg head "$GITHUB_SHA" \
-            --rawfile text release/CHANGELOG.md '{
+            --arg version "${TAG#v}" --slurpfile files release/files.json '{
               query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
               variables: { input: {
                 branch: { repositoryNameWithOwner: $repo, branchName: "main" },
                 expectedHeadOid: $head,
-                message: { headline: "[UPD] - bump CHANGELOG;" },
-                fileChanges: { additions: [{ path: "CHANGELOG.md", contents: ($text | @base64) }] }
+                message: { headline: "[UPD] - bump version to \($version);" },
+                fileChanges: { additions: $files[0] }
               } }
             }' | gh api graphql --input - --jq .data.createCommitOnBranch.commit.oid)"
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
@@ -142,8 +150,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
-          SHA: ${{ steps.changelog.outputs.sha }}
+          SHA: ${{ steps.commit.outputs.sha }}
         run: |
+          # Installing from a tag must give that same version in every catalog.
+          for catalog in .claude-plugin/marketplace.json .agents/plugins/marketplace.json; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$catalog?ref=$SHA" |
+              jq -e --arg tag "$TAG" 'all(.plugins[]; .source.ref == $tag)' > /dev/null
+          done
           gh release create "$TAG" release/assets/* \
             --target "$SHA" --title "$TAG" --notes-file release/notes.md
           echo "Released $TAG" >> "$GITHUB_STEP_SUMMARY"
