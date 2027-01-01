@@ -26,7 +26,7 @@ If at least one scope is specified, all unspecified ones become `none`. Do not u
 
 For access to other repositories, use a GitHub App token (`actions/create-github-app-token`) with minimal permissions, not a personal PAT. Public preview since December 2026: `create-github-app-token` v3.5.0+ works without a private key (`client-id` plus `id-token: write`). It needs a federation policy in the app, and only works for private apps of an organization and workflows in that organization.
 
-Treat tokens as opaque strings. Since October 2026 new GitHub App installation tokens are about 520 characters long (`ghs_APPID_JWT`), and `GITHUB_TOKEN` was part of the same rollout, so checks for 40 characters or `ghs_[A-Za-z0-9]{36}` and short database columns break.
+Treat tokens as opaque strings. Since 2026 all new GitHub App installation tokens, including `GITHUB_TOKEN`, have the format `ghs_APPID_JWT` and are about 520 characters long, so checks for 40 characters or `ghs_[A-Za-z0-9]{36}` and short database columns break.
 
 ## 2. Script injection
 
@@ -54,7 +54,7 @@ Both run with the token and secrets of the base repository.
 
 Order of preference:
 1. Is `pull_request` enough? Use it. Runs from forks and Dependabot get a read-only token and no Actions secrets (Dependabot has its own secrets). PRs from branches of the same repository do get secrets and the permissions you set.
-2. Need to comment on a PR or add a label without running code: `workflow_run` after the CI workflow, or `pull_request_target` if a policy allows it. Either way: narrow permissions, API calls only, no checkout of the PR code. For forks `workflow_run.pull_requests` can be empty; find the PR by `head_sha`.
+2. Need to comment on a PR or add a label without running code: `workflow_run` after the CI workflow, or `pull_request_target` if a policy allows it. Either way: narrow permissions, API calls only, no checkout of the PR code. Do not rely on `workflow_run.pull_requests`: it is empty for forks and often for other PRs too (GitHub does not document this). Find the PR by `head_sha`.
 3. Need to run PR code and then do something privileged: two stages. `pull_request` builds and uploads an artifact, `workflow_run` reads it **as data** (check the format, do not execute it, verify the PR number).
 
 It is dangerous even without an obvious build: `npm install`, `make`, and linter and test configs all execute code from the PR. The same applies to `issue_comment` ("/deploy" from anyone): check the author and use a specific SHA.
