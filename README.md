@@ -57,14 +57,36 @@ Update all actions to their latest versions and pin them by SHA
 
 ## Versions
 
-Marketplaces install the latest released tag, not the `main` branch. To stay on one version:
+Marketplaces install the latest released tag, not the `main` branch. In every release, the tag, the manifests and both marketplace catalogs carry the same version, so a catalog added at a tag always installs that version.
 
-| Agent | Command |
-| :--- | :--- |
-| Claude Code | `claude plugin marketplace add atlet99/github-actions-skill@v1.0.0` |
-| Codex | `codex plugin marketplace add atlet99/github-actions-skill --ref v1.0.0` |
-| GitHub Copilot CLI | `copilot plugin marketplace add atlet99/github-actions-skill#v1.0.0` |
-| Any other, with GitHub CLI | add `--pin v1.0.0` to `gh skill install` |
+To stay on one version, or to roll back, choose it on the [releases page](https://github.com/atlet99/github-actions-skill/releases), put its tag instead of `v1.0.0` and run:
+
+```bash
+# Claude Code
+claude plugin marketplace remove github-actions-skill
+claude plugin marketplace add atlet99/github-actions-skill@v1.0.0
+claude plugin install github-actions-skill@github-actions-skill
+
+# Codex, then install the plugin again in the app
+codex plugin marketplace remove github-actions-skill
+codex plugin marketplace add atlet99/github-actions-skill --ref v1.0.0
+
+# GitHub Copilot CLI
+copilot plugin marketplace remove github-actions-skill --force
+copilot plugin marketplace add atlet99/github-actions-skill#v1.0.0
+copilot plugin install github-actions-skill@github-actions-skill
+
+# Gemini CLI
+gemini extensions uninstall github-actions-skill
+gemini extensions install https://github.com/atlet99/github-actions-skill --ref v1.0.0
+
+# Any other agent, with GitHub CLI
+gh skill install atlet99/github-actions-skill github-actions --agent cursor --pin v1.0.0 --force
+```
+
+On a first install, skip the `remove` and `uninstall` lines: they delete the installed plugin. To return to the latest version, repeat the commands without the tag.
+
+Version 1.0.0 named its marketplace `atlet99`: when rolling back to it, install `github-actions-skill@atlet99`.
 
 To update:
 
